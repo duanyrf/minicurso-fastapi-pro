@@ -1,0 +1,68 @@
+{
+  "meta": {
+    "status": "ready",
+    "created_at": "2026-04-07",
+    "agent": "accessibility-checker",
+    "reviewed_modules": ["M01","M02","M03","M04","M05","M06","M07","M08"]
+  },
+  "payload": {
+    "overall_status": "approved",
+    "summary": "Os materiais do curso apresentam linguagem inclusiva e acessível de forma geral. O tom conversacional escolhido é adequado ao público-alvo (21–25 anos, engenharia de software). Não foram encontrados bloqueadores de acessibilidade. Foram identificadas recomendações opcionais para tornar o conteúdo ainda mais inclusivo e acessível a diferentes perfis de aprendizagem.",
+    "findings": [
+      {
+        "id": "ACC-001",
+        "severity": "recommended",
+        "module": "M02",
+        "source_file": "pipeline/02-content/M02-content.md",
+        "title": "Instruções de instalação assumem linha de comando como familiar",
+        "description": "As instruções de instalação do UV (curl, PowerShell) assumem que o aluno está confortável com terminal. Para alunos da turma sem experiência prévia de linha de comando, uma nota de apoio pode reduzir a barreira de entrada.",
+        "recommendation": "Adicionar uma nota de rodapé ou caixa de dica: 'Se você não está familiarizado com o terminal, consulte o [guia de introdução ao terminal para Windows/macOS/Linux] antes de prosseguir.'"
+      },
+      {
+        "id": "ACC-002",
+        "severity": "recommended",
+        "module": "M04",
+        "source_file": "pipeline/02-content/M04-content.md",
+        "title": "Suposição implícita de Docker Desktop instalado sem alternativas",
+        "description": "O módulo menciona que Docker Desktop é pré-requisito, mas não oferece alternativa para ambientes corporativos onde Docker Desktop pode ser pago ou bloqueado (ex.: Podman, Rancher Desktop).",
+        "recommendation": "Adicionar uma nota: 'Em ambientes corporativos onde o Docker Desktop não está disponível, o Rancher Desktop (rancher.com/products/rancher-desktop) ou o Podman são alternativas gratuitas e funcionalmente equivalentes para este curso.'"
+      },
+      {
+        "id": "ACC-003",
+        "severity": "recommended",
+        "module": "M05",
+        "source_file": "pipeline/05-slides/M05-slides.md",
+        "title": "Slides usam exemplos de nomes em português mas código em inglês sem esclarecimento",
+        "description": "Os slides alternam entre variáveis em inglês (padrão de código) e descrições em português (conteúdo do curso). Para alunos menos experientes, isso pode criar ambiguidade sobre qual é o padrão a seguir.",
+        "recommendation": "Adicionar uma nota no início dos slides de código (M02 ou M03): 'Por convenção, código Python usa nomes de variáveis em inglês. Comentários e descrições pedagógicas serão em português.'"
+      },
+      {
+        "id": "ACC-004",
+        "severity": "optional",
+        "module": "M07",
+        "source_file": "pipeline/03-exercises/M07-exercises.md",
+        "title": "Exercício 6 (cache decorator) pode ser confuso para iniciantes",
+        "description": "O Exercício 6 usa conceitos avançados de metaprogramação Python (closures, functools.wraps, decorators de ordem superior) que podem ser excessivamente complexos para alunos que estão no nível básico.",
+        "recommendation": "Marcar claramente o Exercício 6 como 'Para alunos com experiência em Python avançado' e adicionar uma breve explicação dos pré-requisitos necessários (conhecimento de decorators e closures)."
+      },
+      {
+        "id": "ACC-005",
+        "severity": "optional",
+        "module": "ALL",
+        "source_file": null,
+        "title": "Ausência de glossário centralizado",
+        "description": "O curso introduz muitos termos técnicos (ASGI, ORM, TTL, cursor, idempotente, stateless, etc.). Alunos que se perderem no jargão não têm um ponto de referência central.",
+        "recommendation": "Criar um glossário opcional no final do material (ou como arquivo separado) com definições rápidas dos termos técnicos usados ao longo do curso."
+      },
+      {
+        "id": "ACC-006",
+        "severity": "optional",
+        "module": "M06",
+        "source_file": "pipeline/02-content/M06-content.md",
+        "title": "Diagrama de comparação de abordagens poderia ser mais visual",
+        "description": "A tabela de comparação das três abordagens de paginação é eficaz em texto, mas poderia ser complementada com um diagrama visual mostrando graficamente como cada abordagem navega pelos dados.",
+        "recommendation": "Considerar adicionar um diagrama ASCII ou referência a uma ilustração externa mostrando visualmente como OFFSET, PAGE e CURSOR se diferem na navegação."
+      }
+    ]
+  }
+}

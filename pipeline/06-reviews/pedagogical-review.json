@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "status": "ready",
+    "created_at": "2026-04-07",
+    "agent": "reviewer-pedagogical",
+    "reviewed_modules": ["M01","M02","M03","M04","M05","M06","M07","M08"]
+  },
+  "payload": {
+    "overall_status": "approved",
+    "summary": "Os materiais do curso apresentam alta qualidade pedagógica geral. O conteúdo é sequenciado de forma lógica, os objetivos de aprendizagem estão alinhados com os exercícios e rubricas, e o tom conversacional é mantido de forma consistente em todos os módulos. Foram identificadas melhorias menores (suggestions e warnings) que podem enriquecer a experiência sem impedir a aprovação.",
+    "findings": [
+      {
+        "id": "PED-001",
+        "severity": "warning",
+        "module": "M05",
+        "source_file": "pipeline/02-content/M05-content.md",
+        "agent_to_reinvoke": null,
+        "title": "Migrations com Alembic mencionadas mas não abordadas",
+        "description": "O conteúdo menciona corretamente a limitação do create_all e cita o Alembic como solução de produção, mas não oferece sequer uma referência ou link para o aluno aprofundar. Para alunos que atingirão projetos reais, essa lacuna pode gerar confusão sobre como proceder após o curso.",
+        "recommendation": "Adicionar ao fim do M05 uma seção 'Próximos Passos' com menção explícita ao Alembic e um link para sua documentação oficial (alembic.sqlalchemy.org)."
+      },
+      {
+        "id": "PED-002",
+        "severity": "warning",
+        "module": "M07",
+        "source_file": "pipeline/02-content/M07-content.md",
+        "agent_to_reinvoke": null,
+        "title": "Race condition em cache não mencionada",
+        "description": "O padrão Cache-Aside tem uma race condition conhecida: entre o cache miss e o armazenamento no Redis, múltiplas requisições simultâneas podem todas ir ao banco. Para um curso que visa engenheiros plenos, essa limitação deveria ser ao menos mencionada, mesmo que a solução (mutex/lock distribuído) não seja implementada.",
+        "recommendation": "Adicionar uma nota informativa sobre a race condition do Cache-Aside e mencionar que para mitigá-la em alta concorrência existe o padrão de lock no Redis (SET NX EX)."
+      },
+      {
+        "id": "PED-003",
+        "severity": "suggestion",
+        "module": "M03",
+        "source_file": "pipeline/03-exercises/M03-exercises.md",
+        "agent_to_reinvoke": null,
+        "title": "Ausência de exercício de integração Pydantic + banco de dados",
+        "description": "Os exercícios do M03 testam validação e status HTTP de forma isolada (com dados em memória), mas não há exercício que conecte validação Pydantic com persistência. Isso poderia reforçar a coesão com o M05.",
+        "recommendation": "Adicionar um exercício opcional ao M03 que use um dicionário em memória simulando CRUD — o que seria aprofundado no M05 com banco real."
+      },
+      {
+        "id": "PED-004",
+        "severity": "suggestion",
+        "module": "M06",
+        "source_file": "pipeline/05-slides/M06-slides.md",
+        "agent_to_reinvoke": null,
+        "title": "Slide de comparação poderia incluir exemplo de URL para cada abordagem",
+        "description": "O slide 10 (tabela comparativa) é excelente, mas seria ainda mais didático se incluísse um exemplo de URL de requisição para cada abordagem, tornando a diferença tangível visualmente.",
+        "recommendation": "Adicionar ao slide 10 uma linha 'Exemplo de uso' com as URLs de cada abordagem lado a lado."
+      },
+      {
+        "id": "PED-005",
+        "severity": "suggestion",
+        "module": "M01",
+        "source_file": "pipeline/04-rubrics/M01-rubrics.md",
+        "agent_to_reinvoke": null,
+        "title": "Rubrica do Exercício 5 poderia incluir critério de hierarquia de recursos",
+        "description": "A rubrica do Exercício 5 (caso prático do blog) avalia cobertura, métodos, URLs e status, mas não menciona explicitamente a qualidade da hierarquia de recursos (ex.: posts/{id}/comentarios vs comentarios?post_id=...). Esse é um aspecto que diferencia respostas de nível intermediário das avançadas.",
+        "recommendation": "Adicionar um sub-critério de 'hierarquia de recursos' à rubrica do Exercício 5 do M01."
+      },
+      {
+        "id": "PED-006",
+        "severity": "suggestion",
+        "module": "M02",
+        "source_file": "pipeline/05-slides/M02-slides.md",
+        "agent_to_reinvoke": null,
+        "title": "Slide 7 poderia mencionar alternativa ao Uvicorn (Hypercorn/Granian)",
+        "description": "O slide sobre execução da API menciona Uvicorn, mas não menciona que existem outras implementações ASGI (como Hypercorn ou Granian) que podem ser preferidas em certos contextos. Para um público de engenharia de software, essa visão mais ampla é relevante.",
+        "recommendation": "Adicionar uma nota de rodapé ou bullet informativo no slide 7 sobre a existência de servidores ASGI alternativos."
+      }
+    ]
+  }
+}

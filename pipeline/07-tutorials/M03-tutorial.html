@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aula 3 — Validação de Dados com Pydantic e Status HTTP</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── 1. VARIÁVEIS ─────────────────────────────────────────────────────────── */
+:root {
+  /* Fundos — do mais escuro ao mais claro */
+  --bg:      #0f0f10;   /* fundo da página */
+  --bg2:     #17171a;   /* sidebar, cards, objetivos */
+  --bg3:     #1e1e22;   /* blocos de código, tabelas alternadas */
+  --bg4:     #26262c;   /* cabeçalhos de código, hover de nav */
+
+  /* Bordas */
+  --border:  #2e2e35;   /* bordas padrão */
+  --border2: #3d3d47;   /* bordas em hover/ênfase */
+
+  /* Texto */
+  --text:    #e8e8ec;   /* texto principal */
+  --text2:   #9898a8;   /* texto secundário / descritivo */
+  --text3:   #5a5a6e;   /* texto terciário / labels */
+
+  /* Accent verde-esmeralda (cor primária do curso) */
+  --accent:  #6ee7b7;   /* texto accent, ícones ativos */
+  --accent2: #34d399;   /* hover de botões primários */
+  --accent3: #059669;   /* fundo de botões primários, gradiente */
+
+  /* Cores semânticas */
+  --blue:    #60a5fa;   /* callout info, token prop */
+  --blue2:   #3b82f6;   /* borda callout info */
+  --orange:  #fb923c;   /* token attr/val em código */
+  --pink:    #f472b6;   /* token selector em código */
+  --yellow:  #fbbf24;   /* callout warn, token num */
+  --purple:  #a78bfa;   /* token keyword, botão "Recomeçar" */
+  --red:     #f87171;   /* callout erro, token tag HTML */
+
+  /* Border radius */
+  --radius:    10px;    /* cards, blocos maiores */
+  --radius-sm:  6px;    /* botões, inputs, itens menores */
+}
+
+/* ─── 2. RESET E BASE ──────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* ─── 3. LAYOUT ────────────────────────────────────────────────────────────── */
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 0 0 2rem;
+}
+
+.sidebar-logo {
+  padding: 1.5rem 1.25rem 1rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+.sidebar-logo .tag {
+  font-size: 10px; font-weight: 500; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 4px;
+}
+.sidebar-logo h2 {
+  font-family: 'Fraunces', serif; font-size: 17px;
+  font-weight: 600; color: var(--text); line-height: 1.3;
+}
+.nav-section { padding: 0 .75rem; margin-bottom: .5rem; }
+.nav-section-label {
+  font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--text3); padding: 0 .5rem; margin-bottom: .25rem;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: var(--radius-sm);
+  font-size: 13px; color: var(--text2);
+  cursor: pointer; border: none; background: none;
+  width: 100%; text-align: left;
+  transition: background .15s, color .15s;
+}
+.nav-item:hover { background: var(--bg4); color: var(--text); }
+.nav-item.active { background: rgba(110,231,183,.1); color: var(--accent); }
+.nav-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--border2); flex-shrink: 0; transition: background .15s;
+}
+.nav-item.active .nav-dot { background: var(--accent); }
+.progress-bar { margin: 1.5rem 1.25rem 0; padding-top: 1rem; border-top: 1px solid var(--border); }
+.progress-bar .label {
+  font-size: 11px; color: var(--text3); margin-bottom: 6px;
+  display: flex; justify-content: space-between;
+}
+.progress-track { height: 4px; background: var(--bg4); border-radius: 99px; overflow: hidden; }
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent3), var(--accent));
+  border-radius: 99px; transition: width .4s ease;
+}
+
+/* Área de conteúdo principal */
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 3rem 2.5rem 6rem;
+  max-width: 820px;
+}
+
+/* ─── 4. SEÇÕES ────────────────────────────────────────────────────────────── */
+.section { display: none; animation: fadeIn .3s ease; }
+.section.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Botões de navegação */
+.nav-buttons {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 2rem; margin-top: 3rem; border-top: 1px solid var(--border);
+}
+.nav-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 20px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg2); color: var(--text2);
+  transition: all .15s; font-family: 'DM Sans', sans-serif;
+}
+.nav-btn:hover { border-color: var(--border2); color: var(--text); }
+.nav-btn.primary { background: var(--accent3); border-color: var(--accent3); color: #fff; }
+.nav-btn.primary:hover { background: var(--accent2); border-color: var(--accent2); }
+.nav-btn:disabled { opacity: .3; cursor: not-allowed; }
+.step-pill {
+  font-size: 12px; color: var(--text3); background: var(--bg3);
+  border: 1px solid var(--border); padding: 4px 12px; border-radius: 99px;
+}
+
+/* ─── 5. COMPONENTES ───────────────────────────────────────────────────────── */
+
+/* Hero */
+.hero { margin-bottom: 3rem; padding-bottom: 2.5rem; border-bottom: 1px solid var(--border); }
+.hero .lesson-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(110,231,183,.08); border: 1px solid rgba(110,231,183,.2);
+  color: var(--accent); font-size: 12px; padding: 4px 12px;
+  border-radius: 99px; margin-bottom: 1rem;
+}
+.hero h1 {
+  font-family: 'Fraunces', serif; font-size: 42px; font-weight: 300;
+  line-height: 1.15; color: var(--text); margin-bottom: .75rem;
+}
+.hero h1 em { font-style: italic; color: var(--accent); }
+.hero .subtitle { font-size: 17px; color: var(--text2); max-width: 560px; line-height: 1.6; }
+.hero-meta { display: flex; gap: 1.5rem; margin-top: 1.5rem; flex-wrap: wrap; }
+.hero-meta-item { font-size: 13px; color: var(--text3); }
+.hero-meta-item span { color: var(--text2); font-weight: 500; }
+
+/* Objetivos */
+.objectives {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.5rem; margin-bottom: 2.5rem;
+}
+.objectives h3 {
+  font-size: 13px; font-weight: 500; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--text3); margin-bottom: 1rem;
+}
+.obj-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.obj-item { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--text2); }
+.obj-check {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px; font-size: 10px; transition: all .2s;
+}
+.obj-check.done { background: var(--accent3); border-color: var(--accent3); color: #fff; }
+
+/* Content section */
+.content-section { margin-bottom: 3rem; }
+.content-section h2 {
+  font-family: 'Fraunces', serif; font-size: 28px; font-weight: 300;
+  color: var(--text); margin-bottom: 1rem; padding-bottom: .75rem;
+  border-bottom: 1px solid var(--border);
+}
+.content-section h3 { font-size: 17px; font-weight: 500; color: var(--text); margin: 1.5rem 0 .75rem; }
+.content-section p { font-size: 15px; color: var(--text2); margin-bottom: 1rem; line-height: 1.75; }
+.content-section strong { color: var(--text); font-weight: 500; }
+.content-section ul, .content-section ol { padding-left: 1.5rem; margin-bottom: 1rem; }
+.content-section li { font-size: 15px; color: var(--text2); line-height: 1.75; margin-bottom: .25rem; }
+
+/* Callouts */
+.callout {
+  border-radius: var(--radius-sm); padding: 1rem 1.25rem;
+  margin: 1.25rem 0; font-size: 14px; line-height: 1.6; border-left: 3px solid;
+}
+.callout-title {
+  font-weight: 500; margin-bottom: .25rem;
+  font-size: 13px; text-transform: uppercase; letter-spacing: .06em;
+}
+.callout.info    { background: rgba(96,165,250,.07);  border-color: var(--blue2);  color: #93c5fd; }
+.callout.info    .callout-title { color: var(--blue); }
+.callout.tip     { background: rgba(110,231,183,.07); border-color: var(--accent3); color: #6ee7b7; }
+.callout.tip     .callout-title { color: var(--accent); }
+.callout.warn    { background: rgba(251,191,36,.07);  border-color: #d97706;       color: #fcd34d; }
+.callout.warn    .callout-title { color: var(--yellow); }
+.callout.analogy { background: rgba(167,139,250,.07); border-color: #7c3aed;       color: #c4b5fd; }
+.callout.analogy .callout-title { color: var(--purple); }
+
+/* Blocos de código */
+.code-block {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; margin: 1.25rem 0;
+}
+.code-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .6rem 1rem; background: var(--bg4); border-bottom: 1px solid var(--border);
+}
+.code-lang {
+  font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace;
+  text-transform: uppercase; letter-spacing: .08em;
+}
+.copy-btn {
+  font-size: 11px; color: var(--text3); background: none;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 3px 10px; cursor: pointer; transition: all .2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.copy-btn:hover, .copy-btn.copied { color: var(--accent); border-color: var(--accent3); }
+pre {
+  padding: 1.25rem; overflow-x: auto; font-family: 'DM Mono', monospace;
+  font-size: 13.5px; line-height: 1.7; color: var(--text);
+}
+
+/* Tokens de sintaxe */
+.tok-kw   { color: var(--purple); }
+.tok-str  { color: var(--accent); }
+.tok-com  { color: var(--text3); font-style: italic; }
+.tok-attr { color: var(--orange); }
+.tok-num  { color: var(--yellow); }
+.tok-tag  { color: var(--red); }
+.tok-prop { color: var(--blue); }
+.tok-val  { color: var(--orange); }
+
+/* Código inline */
+code {
+  font-family: 'DM Mono', monospace; font-size: .85em;
+  background: var(--bg3); border: 1px solid var(--border);
+  padding: 1px 6px; border-radius: 4px; color: var(--accent);
+}
+pre code { background: none; border: none; padding: 0; font-size: inherit; }
+
+/* Tabela de propriedades */
+.prop-table {
+  width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 14px;
+}
+.prop-table th {
+  background: var(--bg4); color: var(--text2); font-weight: 500;
+  padding: .6rem 1rem; text-align: left; border-bottom: 1px solid var(--border);
+  font-size: 12px; text-transform: uppercase; letter-spacing: .06em;
+}
+.prop-table td {
+  padding: .65rem 1rem; border-bottom: 1px solid var(--border);
+  color: var(--text2); vertical-align: top;
+}
+.prop-table tr:nth-child(even) td { background: var(--bg3); }
+.prop-table td:first-child { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--accent); }
+.prop-table td:nth-child(2) { color: var(--text3); font-size: 12px; }
+
+/* Card de resumo */
+.summary-card {
+  background: linear-gradient(135deg, rgba(110,231,183,.08) 0%, rgba(96,165,250,.05) 100%);
+  border: 1px solid rgba(110,231,183,.2);
+  border-radius: var(--radius); padding: 1.5rem; margin: 2rem 0;
+}
+.summary-card h3 {
+  font-family: 'Fraunces', serif; font-size: 20px;
+  font-weight: 300; color: var(--text); margin-bottom: 1rem;
+}
+.summary-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.summary-list li {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 14px; color: var(--text2);
+}
+.summary-list li::before { content: '→'; color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+
+/* Separador com pílula */
+.pill-separator { display: flex; align-items: center; gap: 10px; margin: 2rem 0; }
+.pill-separator::before, .pill-separator::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+.pill-separator span {
+  font-size: 12px; color: var(--text3); padding: 3px 12px;
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 99px;
+}
+
+/* ─── 6. RESPONSIVO ────────────────────────────────────────────────────────── */
+@media (max-width: 800px) {
+  .sidebar { display: none; }
+  .main { padding: 1.5rem 1.25rem 4rem; }
+  .hero h1 { font-size: 30px; }
+}
+
+/* ─── 7. SCROLLBAR ─────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ─── SIDEBAR ─────────────────────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="tag">Desenvolvimento de Web APIs · Aula 3</div>
+      <h2>Validação com Pydantic</h2>
+    </div>
+    <nav>
+      <div class="nav-section">
+        <div class="nav-section-label">Conteúdo</div>
+        <button class="nav-item active" onclick="goTo(0)"><span class="nav-dot"></span> Introdução</button>
+        <button class="nav-item" onclick="goTo(1)"><span class="nav-dot"></span> BaseModel</button>
+        <button class="nav-item" onclick="goTo(2)"><span class="nav-dot"></span> Field e Restrições</button>
+        <button class="nav-item" onclick="goTo(3)"><span class="nav-dot"></span> Validadores Custom</button>
+        <button class="nav-item" onclick="goTo(4)"><span class="nav-dot"></span> response_model</button>
+        <button class="nav-item" onclick="goTo(5)"><span class="nav-dot"></span> Controlando Status</button>
+        <button class="nav-item" onclick="goTo(6)"><span class="nav-dot"></span> HTTPException</button>
+        <button class="nav-item" onclick="goTo(7)"><span class="nav-dot"></span> Resumo</button>
+      </div>
+    </nav>
+    <div class="progress-bar">
+      <div class="label"><span>Progresso</span><span id="pct">0%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="pfill" style="width:0%"></div></div>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN ─────────────────────────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SEC-0: INTRODUÇÃO
+    ════════════════════════════════════════════════════════════════════════ -->
+    <div class="section active" id="sec-0">
+
+      <div class="hero">
+        <div class="lesson-tag"><span>●</span> Aula 3 · 30 minutos</div>
+        <h1>Validação com <em>Pydantic</em></h1>
+        <p class="subtitle">Declare a estrutura dos seus dados uma vez e o FastAPI valida, serializa e documenta tudo automaticamente.</p>
+        <div class="hero-meta">
+          <div class="hero-meta-item">Disciplina: <span>Desenvolvimento de Web APIs</span></div>
+          <div class="hero-meta-item">Pré-requisito: <span>M02 — UV e FastAPI</span></div>
+          <div class="hero-meta-item">Nível: <span>Iniciante</span></div>
+        </div>
+      </div>
+
+      <div class="objectives">
+        <h3>Objetivos desta aula</h3>
+        <ul class="obj-list">
+          <li class="obj-item"><span class="obj-check done">✓</span> Definir modelos de validação com BaseModel do Pydantic</li>
+          <li class="obj-item"><span class="obj-check done">✓</span> Aplicar restrições avançadas com Field (tamanho, faixa numérica, regex)</li>
+          <li class="obj-item"><span class="obj-check done">✓</span> Criar validadores customizados com @field_validator e @model_validator</li>
+          <li class="obj-item"><span class="obj-check done">✓</span> Filtrar a saída dos endpoints com response_model</li>
+          <li class="obj-item"><span class="obj-check done">✓</span> Retornar códigos de status HTTP corretos e erros estruturados</li>
+        </ul>
+      </div>
+
+      <div class="content-section">
+        <h2>1. Por que Validar Dados de Entrada?</h2>
+        <p>Toda API recebe dados de fora — de clientes, aplicativos mobile, outros serviços. Esses dados podem vir incompletos, com tipos errados, com valores fora do esperado. Se você não validar antes de processar, abre brechas para:</p>
+        <ul>
+          <li>Erros de runtime difíceis de rastrear.</li>
+          <li>Dados inválidos sendo persistidos no banco.</li>
+          <li>Vulnerabilidades de segurança.</li>
+        </ul>
+        <p>O FastAPI integra-se nativamente com o <strong>Pydantic</strong>, que transforma validação de dados em algo declarativo e elegante. Você define a estrutura esperada com uma classe Python, e o Pydantic (e o FastAPI) fazem o resto.</p>
+
+        <div class="callout analogy">
+          <div class="callout-title">Analogia</div>
+          Sem Pydantic, você valida na mão — checando tipo, tamanho e formato de cada campo em if/else. Com Pydantic, você declara o contrato uma vez e ele valida para você.
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" disabled>← Anterior</button>
+        <span class="step-pill">1 de 8</span>
+        <button class="nav-btn primary" onclick="goTo(1)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SEC-1: BASEMODEL
+    ════════════════════════════════════════════════════════════════════════ -->
+    <div class="section" id="sec-1">
+      <div class="content-section">
+        <h2>2. Modelos Pydantic com BaseModel</h2>
+        <p>O Pydantic usa classes Python com anotações de tipo para definir schemas de validação. O <code>BaseModel</code> já vem como dependência do FastAPI:</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+          </div>
+          <pre><span class="tok-kw">from</span> pydantic <span class="tok-kw">import</span> BaseModel
+
+<span class="tok-kw">class</span> <span class="tok-attr">ProdutoCreate</span>(BaseModel):
+    nome: str
+    preco: float
+    estoque: int
+    ativo: bool = <span class="tok-kw">True</span>  <span class="tok-com"># campo com valor padrão</span></pre>
+        </div>
+
+        <p>Quando este modelo é usado como tipo de parâmetro de um endpoint FastAPI, o framework:</p>
+        <ol style="padding-left:1.5rem; margin-bottom:1rem;">
+          <li style="font-size:15px;color:var(--text2);line-height:1.75;margin-bottom:.25rem;">Lê o corpo JSON da requisição.</li>
+          <li style="font-size:15px;color:var(--text2);line-height:1.75;margin-bottom:.25rem;">Tenta converter e validar os campos segundo os tipos declarados.</li>
+          <li style="font-size:15px;color:var(--text2);line-height:1.75;margin-bottom:.25rem;">Se a validação falhar, retorna automaticamente um <code>422 Unprocessable Entity</code> com detalhes do erro.</li>
+          <li style="font-size:15px;color:var(--text2);line-height:1.75;margin-bottom:.25rem;">Se a validação passar, a função recebe um objeto Python <code>ProdutoCreate</code> já validado.</li>
+        </ol>
+
+        <h3>Usando o modelo no endpoint</h3>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+          </div>
+          <pre><span class="tok-kw">from</span> fastapi <span class="tok-kw">import</span> FastAPI
+<span class="tok-kw">from</span> pydantic <span class="tok-kw">import</span> BaseModel
+
+app = FastAPI()
+
+<span class="tok-kw">class</span> <span class="tok-attr">ProdutoCreate</span>(BaseModel):
+    nome: str
+    preco: float
+    estoque: int
+    ativo: bool = <span class="tok-kw">True</span>
+
+
+<span class="tok-kw">@</span>app.post(<span class="tok-str">"/produtos"</span>, status_code=<span class="tok-num">201</span>)
+<span class="tok-kw">def</span> <span class="tok-attr">criar_produto</span>(produto: ProdutoCreate):
+    <span class="tok-com"># 'produto' já está validado quando chega aqui</span>
+    <span class="tok-kw">return</span> {
+        <span class="tok-str">"mensagem"</span>: <span class="tok-str">"Produto criado com sucesso"</span>,
+        <span class="tok-str">"produto"</span>: produto.model_dump(),
+    }</pre>
+        </div>
+
+        <h3>Exemplo de erro 422</h3>
+        <p>Se o cliente enviar <code>{"nome": "Teclado", "preco": "não é um número", "estoque": 10}</code>, o FastAPI retorna automaticamente:</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">JSON</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+          </div>
+          <pre>{
+  <span class="tok-str">"detail"</span>: [
+    {
+      <span class="tok-str">"type"</span>: <span class="tok-str">"float_parsing"</span>,
+      <span class="tok-str">"loc"</span>: [<span class="tok-str">"body"</span>, <span class="tok-str">"preco"</span>],
+      <span class="tok-str">"msg"</span>: <span class="tok-str">"Input should be a valid number, unable to parse string as a number"</span>,
+      <span class="tok-str">"input"</span>: <span class="tok-str">"não é um número"</span>
+    }
+  ]
+}</pre>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(0)">← Anterior</button>
+        <span class="step-pill">2 de 8</span>
+        <button class="nav-btn primary" onclick="goTo(2)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SEC-2: FIELD E RESTRIÇÕES
+    ════════════════════════════════════════════════════════════════════════ -->
+    <div class="section" id="sec-2">
+      <div class="content-section">
+        <h2>3. Validação Avançada com Field</h2>
+        <p>O <code>Field</code> do Pydantic permite adicionar restrições e metadados aos campos:</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+          </div>
+          <pre><span class="tok-kw">from</span> pydantic <span class="tok-kw">import</span> BaseModel, Field
+
+<span class="tok-kw">class</span> <span class="tok-attr">ProdutoCreate</span>(BaseModel):
+    nome: str = Field(
+        <span class="tok-attr">min_length</span>=<span class="tok-num">2</span>,
+        <span class="tok-attr">max_length</span>=<span class="tok-num">100</span>,
+        <span class="tok-attr">description</span>=<span class="tok-str">"Nome do produto"</span>
+    )
+    preco: float = Field(
+        <span class="tok-attr">gt</span>=<span class="tok-num">0</span>,           <span class="tok-com"># greater than — preço deve ser &gt; 0</span>
+        <span class="tok-attr">description</span>=<span class="tok-str">"Preço em reais"</span>
+    )
+    estoque: int = Field(
+        <span class="tok-attr">ge</span>=<span class="tok-num">0</span>,           <span class="tok-com"># greater than or equal — estoque &gt;= 0</span>
+        <span class="tok-attr">description</span>=<span class="tok-str">"Quantidade em estoque"</span>
+    )
+    categoria: str = Field(
+        <span class="tok-attr">default</span>=<span class="tok-str">"geral"</span>,
+        <span class="tok-attr">pattern</span>=<span class="tok-str">r"^[a-z_]+$"</span>,  <span class="tok-com"># apenas letras minúsculas e underscore</span>
+        <span class="tok-attr">description</span>=<span class="tok-str">"Categoria do produto"</span>
+    )</pre>
+        </div>
+
+        <h3>Parâmetros de validação do Field</h3>
+        <table class="prop-table">
+          <thead>
+            <tr>
+              <th>Parâmetro</th>
+              <th>Tipo de campo</th>
+              <th>Significado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>min_length</td><td>str</td><td>Comprimento mínimo</td></tr>
+            <tr><td>max_length</td><td>str</td><td>Comprimento máximo</td></tr>
+            <tr><td>gt</td><td>number</td><td>Maior que (strictly greater than)</td></tr>
+            <tr><td>ge</td><td>number</td><td>Maior ou igual (greater than or equal)</td></tr>
+            <tr><td>lt</td><td>number</td><td>Menor que (strictly less than)</td></tr>
+            <tr><td>le</td><td>number</td><td>Menor ou igual (less than or equal)</td></tr>
+            <tr><td>pattern</td><td>str</td><td>Expressão regular que o valor deve respeitar</td></tr>
+            <tr><td>default</td><td>qualquer</td><td>Valor padrão se o campo não for enviado</td></tr>
+            <tr><td>description</td><td>str</td><td>Aparece na documentação OpenAPI</td></tr>
+            <tr><td>examples</td><td>list</td><td>Exemplos para a documentação</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(1)">← Anterior</button>
+        <span class="step-pill">3 de 8</span>
+        <button class="nav-btn primary" onclick="goTo(3)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SEC-3: VALIDADORES CUSTOM
+    ════════════════════════════════════════════════════════════════════════ -->
+    <div class="section" id="sec-3">
+      <div class="content-section">
+        <h2>4. Validadores Personalizados</h2>
+        <p>Às vezes, as restrições simples do <code>Field</code> não são suficientes. O Pydantic permite criar validadores customizados com os decoradores <code>@field_validator</code> e <code>@model_validator</code>.</p>
+
+        <h3>@field_validator — Valida um campo específico</h3>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+          </div>
+          <pre><span class="tok-kw">from</span> pydantic <span class="tok-kw">import</span> BaseModel, Field, field_validator
+
+<span class="tok-kw">class</span> <span class="tok-attr">UsuarioCreate</span>(BaseModel):
+    nome: str = Field(<span class="tok-attr">min_length</span>=<span class="tok-num">2</span>, <span class="tok-attr">max_length</span>=<span class="tok-num">80</span>)
+    email: str
+    senha: str = Field(<span class="tok-attr">min_length</span>=<span class="tok-num">8</span>)
+
+    <span class="tok-kw">@field_validator</span>(<span class="tok-str">"email"</span>)
+    <span class="tok-kw">@classmethod</span>
+    <span class="tok-kw">def</span> <span class="tok-attr">validar_email_dominio</span>(cls, v: str) -&gt; str:
+        <span class="tok-str">"""Garante que o e-mail é de um domínio permitido."""</span>
+        dominios_permitidos = [<span class="tok-str">"gmail.com"</span>, <span class="tok-str">"outlook.com"</span>, <span class="tok-str">"empresa.com.br"</span>]
+        dominio = v.split(<span class="tok-str">"@"</span>)[-<span class="tok-num">1</span>]
+        <span class="tok-kw">if</span> dominio <span class="tok-kw">not</span> <span class="tok-kw">in</span> dominios_permitidos:
+            <span class="tok-kw">raise</span> ValueError(<span class="tok-str">f"Domínio '{dominio}' não é permitido."</span>)
+        <span class="tok-kw">return</span> v.lower()  <span class="tok-com"># normaliza para minúsculas</span>
+
+    <span class="tok-kw">@field_validator</span>(<span class="tok-str">"senha"</span>)
+    <span class="tok-kw">@classmethod</span>
+    <span class="tok-kw">def</span> <span class="tok-attr">validar_forca_senha</span>(cls, v: str) -&gt; str:
+        <span class="tok-str">"""Garante que a senha tem ao menos um número e uma letra maiúscula."""</span>
+        <span class="tok-kw">if</span> <span class="tok-kw">not</span> any(c.isdigit() <span class="tok-kw">for</span> c <span class="tok-kw">in</span> v):
+            <span class="tok-kw">raise</span> ValueError(<span class="tok-str">"A senha deve conter ao menos um número."</span>)
+        <span class="tok-kw">if</span> <span class="tok-kw">not</span> any(c.isupper() <span class="tok-kw">for</span> c <span class="tok-kw">in</span> v):
+            <span class="tok-kw">raise</span> ValueError(<span class="tok-str">"A senha deve conter ao menos uma letra maiúscula."</span>)
+        <span class="tok-kw">return</span> v</pre>
+        </div>
+
+        <h3>@model_validator — Valida o modelo como um todo</h3>
+        <p>Útil para validações que envolvem múltiplos campos ao mesmo tempo:</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+          </div>
+          <pre><span class="tok-kw">from</span> pydantic <span class="tok-kw">import</span> BaseModel, model_validator
+
+<span class="tok-kw">class</span> <span class="tok-attr">EventoCreate</span>(BaseModel):
+    data_inicio: str
+    data_fim: str
+    titulo: str
+
+    <span class="tok-kw">@model_validator</span>(<span class="tok-attr">mode</span>=<span class="tok-str">"after"</span>)
+    <span class="tok-kw">def</span> <span class="tok-attr">validar_datas</span>(self) -&gt; <span class="tok-str">"EventoCreate"</span>:
+        <span class="tok-str">"""Garante que data_fim é posterior a data_inicio."""</span>
+        <span class="tok-kw">if</span> self.data_fim &lt;= self.data_inicio:
+            <span class="tok-kw">raise</span> ValueError(<span class="tok-str">"data_fim deve ser posterior a data_inicio."</span>)
+        <span class="tok-kw">return</span> self</pre>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">Dica: mode='after' vs mode='before'</div>
+          Use <code>mode="after"</code> quando precisar acessar os valores <strong>já validados e convertidos</strong> — é o caso mais comum. Use <code>mode="before"</code> quando precisar manipular os dados <strong>brutos</strong> antes da validação de tipos. Misturar os modos pode causar erros difíceis de depurar.
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(2)">← Anterior</button>
+        <span class="step-pill">4 de 8</span>
+        <button class="nav-btn primary" onclick="goTo(4)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SEC-4: RESPONSE_MODEL
+    ════════════════════════════════════════════════════════════════════════ -->
+    <div class="section" id="sec-4">
+      <div class="content-section">
+        <h2>5. Modelos de Resposta com response_model</h2>
+        <p>Além de validar a entrada, o Pydantic também pode validar e filtrar a <strong>saída</strong> dos endpoints. Isso é especialmente útil para garantir que campos sensíveis (como senhas) nunca apareçam nas respostas.</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+          </div>
+          <pre><span class="tok-kw">class</span> <span class="tok-attr">UsuarioCreate</span>(BaseModel):
+    nome: str
+    email: str
+    senha: str  <span class="tok-com"># campo sensível</span>
+
+<span class="tok-kw">class</span> <span class="tok-attr">UsuarioResponse</span>(BaseModel):
+    id: int
+    nome: str
+    email: str
+    <span class="tok-com"># 'senha' intencionalmente ausente</span>
+
+<span class="tok-kw">@</span>app.post(<span class="tok-str">"/usuarios"</span>, <span class="tok-attr">response_model</span>=UsuarioResponse, <span class="tok-attr">status_code</span>=<span class="tok-num">201</span>)
+<span class="tok-kw">def</span> <span class="tok-attr">criar_usuario</span>(usuario: UsuarioCreate):
+    <span class="tok-com"># Simula a criação com ID gerado</span>
+    novo_usuario = {<span class="tok-str">"id"</span>: <span class="tok-num">1</span>, **usuario.model_dump()}
+    <span class="tok-kw">return</span> novo_usuario  <span class="tok-com"># 'senha' está aqui, mas será filtrada pelo response_model</span></pre>
+        </div>
+
+        <p>O FastAPI usa o <code>response_model</code> para:</p>
+        <ol style="padding-left:1.5rem; margin-bottom:1rem;">
+          <li style="font-size:15px;color:var(--text2);line-height:1.75;margin-bottom:.25rem;">Filtrar campos que não estão no modelo de resposta.</li>
+          <li style="font-size:15px;color:var(--text2);line-height:1.75;margin-bottom:.25rem;">Validar que a resposta tem a estrutura correta.</li>
+          <li style="font-size:15px;color:var(--text2);line-height:1.75;margin-bottom:.25rem;">Gerar a documentação do schema de resposta no OpenAPI.</li>
+        </ol>
+
+        <div class="callout tip">
+          <div class="callout-title">Boas práticas com response_model</div>
+          Sempre use modelos de resposta separados dos modelos de criação. A convenção <code>XxxCreate</code> para entrada e <code>XxxResponse</code> para saída torna o código mais legível e evita vazamentos acidentais de dados sensíveis.
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(3)">← Anterior</button>
+        <span class="step-pill">5 de 8</span>
+        <button class="nav-btn primary" onclick="goTo(5)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SEC-5: CONTROLANDO STATUS
+    ════════════════════════════════════════════════════════════════════════ -->
+    <div class="section" id="sec-5">
+      <div class="content-section">
+        <h2>6. Controlando o Código de Status HTTP</h2>
+
+        <h3>Definindo o status padrão de um endpoint</h3>
+        <p>O parâmetro <code>status_code</code> do decorador define o código retornado em caso de sucesso:</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+          </div>
+          <pre><span class="tok-kw">@</span>app.post(<span class="tok-str">"/produtos"</span>, <span class="tok-attr">status_code</span>=<span class="tok-num">201</span>)   <span class="tok-com"># 201 Created</span>
+<span class="tok-kw">def</span> <span class="tok-attr">criar_produto</span>(produto: ProdutoCreate):
+    ...
+
+<span class="tok-kw">@</span>app.delete(<span class="tok-str">"/produtos/{id}"</span>, <span class="tok-attr">status_code</span>=<span class="tok-num">204</span>)  <span class="tok-com"># 204 No Content</span>
+<span class="tok-kw">def</span> <span class="tok-attr">deletar_produto</span>(id: int):
+    ...
+
+<span class="tok-com"># Usando as constantes do módulo status (mais legível):</span>
+<span class="tok-kw">from</span> fastapi <span class="tok-kw">import</span> FastAPI, status
+
+<span class="tok-kw">@</span>app.post(<span class="tok-str">"/produtos"</span>, <span class="tok-attr">status_code</span>=status.HTTP_201_CREATED)
+<span class="tok-kw">def</span> <span class="tok-attr">criar_produto</span>(produto: ProdutoCreate):
+    ...</pre>
+        </div>
+
+        <h3>Retornando um status diferente dinamicamente com Response</h3>
+        <p>E se a criação de um produto precisar retornar <code>200</code> quando o produto já existe e <code>201</code> quando é novo? Injete o objeto <code>Response</code> como parâmetro do endpoint:</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+          </div>
+          <pre><span class="tok-kw">from</span> fastapi <span class="tok-kw">import</span> FastAPI, Response, status
+<span class="tok-kw">from</span> pydantic <span class="tok-kw">import</span> BaseModel
+
+app = FastAPI()
+
+<span class="tok-com"># Simulando um "banco de dados" em memória</span>
+produtos_db: dict[int, dict] = {}
+proximo_id = <span class="tok-num">1</span>
+
+<span class="tok-kw">class</span> <span class="tok-attr">ProdutoCreate</span>(BaseModel):
+    nome: str
+    preco: float
+
+
+<span class="tok-kw">@</span>app.post(<span class="tok-str">"/produtos"</span>, <span class="tok-attr">status_code</span>=status.HTTP_201_CREATED)
+<span class="tok-kw">def</span> <span class="tok-attr">criar_ou_atualizar_produto</span>(produto: ProdutoCreate, response: Response):
+    <span class="tok-kw">global</span> proximo_id
+
+    <span class="tok-com"># Verifica se produto com mesmo nome já existe</span>
+    <span class="tok-kw">for</span> produto_existente <span class="tok-kw">in</span> produtos_db.values():
+        <span class="tok-kw">if</span> produto_existente[<span class="tok-str">"nome"</span>] == produto.nome:
+            <span class="tok-com"># Produto já existe — retorna 200 em vez de 201</span>
+            response.status_code = status.HTTP_200_OK
+            <span class="tok-kw">return</span> {<span class="tok-str">"mensagem"</span>: <span class="tok-str">"Produto já existe"</span>, <span class="tok-str">"produto"</span>: produto_existente}
+
+    <span class="tok-com"># Novo produto — cria e retorna 201 (o padrão do decorator)</span>
+    novo_produto = {<span class="tok-str">"id"</span>: proximo_id, **produto.model_dump()}
+    produtos_db[proximo_id] = novo_produto
+    proximo_id += <span class="tok-num">1</span>
+    <span class="tok-kw">return</span> {<span class="tok-str">"mensagem"</span>: <span class="tok-str">"Produto criado"</span>, <span class="tok-str">"produto"</span>: novo_produto}</pre>
+        </div>
+
+        <div class="callout info">
+          <div class="callout-title">Como funciona</div>
+          O FastAPI injeta automaticamente o objeto <code>Response</code> quando você o declara como parâmetro da função. Modificar <code>response.status_code</code> antes de retornar altera o status da resposta HTTP — o corpo retornado pela função não muda.
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(4)">← Anterior</button>
+        <span class="step-pill">6 de 8</span>
+        <button class="nav-btn primary" onclick="goTo(6)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SEC-6: HTTPEXCEPTION
+    ════════════════════════════════════════════════════════════════════════ -->
+    <div class="section" id="sec-6">
+      <div class="content-section">
+        <h2>7. Retornando Erros Estruturados com JSONResponse e HTTPException</h2>
+
+        <h3>HTTPException — a forma idiomática</h3>
+        <p>Para retornar erros com corpo padrão <code>{"detail": "..."}</code>, use <code>HTTPException</code>:</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+          </div>
+          <pre><span class="tok-kw">from</span> fastapi <span class="tok-kw">import</span> FastAPI, HTTPException, status
+
+<span class="tok-kw">@</span>app.get(<span class="tok-str">"/produtos/{produto_id}"</span>)
+<span class="tok-kw">def</span> <span class="tok-attr">get_produto</span>(produto_id: int):
+    produto = produtos_db.get(produto_id)
+    <span class="tok-kw">if</span> produto <span class="tok-kw">is</span> <span class="tok-kw">None</span>:
+        <span class="tok-kw">raise</span> HTTPException(
+            <span class="tok-attr">status_code</span>=status.HTTP_404_NOT_FOUND,
+            <span class="tok-attr">detail</span>=<span class="tok-str">f"Produto com id {produto_id} não encontrado."</span>,
+        )
+    <span class="tok-kw">return</span> produto</pre>
+        </div>
+
+        <h3>JSONResponse — para erros com corpo personalizado</h3>
+        <p>Quando você precisa de uma estrutura de erro diferente de <code>{"detail": "..."}</code>:</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+          </div>
+          <pre><span class="tok-kw">from</span> fastapi <span class="tok-kw">import</span> FastAPI
+<span class="tok-kw">from</span> fastapi.responses <span class="tok-kw">import</span> JSONResponse
+<span class="tok-kw">from</span> pydantic <span class="tok-kw">import</span> BaseModel
+
+<span class="tok-kw">class</span> <span class="tok-attr">ErroResponse</span>(BaseModel):
+    codigo: str
+    mensagem: str
+    campo: str | <span class="tok-kw">None</span> = <span class="tok-kw">None</span>
+
+<span class="tok-kw">@</span>app.post(<span class="tok-str">"/usuarios"</span>)
+<span class="tok-kw">def</span> <span class="tok-attr">criar_usuario</span>(usuario: UsuarioCreate):
+    <span class="tok-com"># Verifica e-mail duplicado</span>
+    <span class="tok-kw">if</span> email_ja_cadastrado(usuario.email):
+        <span class="tok-kw">return</span> JSONResponse(
+            <span class="tok-attr">status_code</span>=<span class="tok-num">409</span>,
+            <span class="tok-attr">content</span>=ErroResponse(
+                <span class="tok-attr">codigo</span>=<span class="tok-str">"EMAIL_DUPLICADO"</span>,
+                <span class="tok-attr">mensagem</span>=<span class="tok-str">"Este e-mail já está cadastrado no sistema."</span>,
+                <span class="tok-attr">campo</span>=<span class="tok-str">"email"</span>,
+            ).model_dump(),
+        )
+    <span class="tok-com"># ...resto da lógica</span></pre>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">Quando usar cada abordagem</div>
+          Use <code>HTTPException</code> para erros simples — é o mais comum no dia a dia.
+          Use <code>JSONResponse</code> quando precisar de uma estrutura de erro customizada.
+          Use <code>Response</code> injetado quando precisar variar o status de <strong>respostas de sucesso</strong>.
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(5)">← Anterior</button>
+        <span class="step-pill">7 de 8</span>
+        <button class="nav-btn primary" onclick="goTo(7)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SEC-7: RESUMO
+    ════════════════════════════════════════════════════════════════════════ -->
+    <div class="section" id="sec-7">
+      <div class="content-section">
+        <h2>Resumo da Aula 3</h2>
+
+        <div class="summary-card">
+          <h3>O que aprendemos hoje</h3>
+          <ul class="summary-list">
+            <li>Modelos Pydantic (<code>BaseModel</code>) definem e validam a estrutura dos dados de entrada de forma declarativa.</li>
+            <li><code>Field</code> adiciona restrições (tamanho, faixa numérica, regex) e metadados como <code>description</code> e <code>examples</code> aos campos.</li>
+            <li><code>@field_validator</code> e <code>@model_validator</code> permitem validações customizadas complexas, incluindo validações entre múltiplos campos.</li>
+            <li><code>response_model</code> filtra e valida a saída dos endpoints, evitando vazamento de dados sensíveis como senhas.</li>
+            <li>O parâmetro <code>status_code</code> no decorador define o status HTTP de sucesso padrão do endpoint.</li>
+            <li>O objeto <code>Response</code> injetado como dependência permite alterar o status HTTP dinamicamente em tempo de execução.</li>
+            <li><code>HTTPException</code> é a forma idiomática de retornar erros; <code>JSONResponse</code> é usado para estruturas de erro customizadas.</li>
+          </ul>
+        </div>
+
+        <div class="pill-separator"><span>Próxima aula</span></div>
+
+        <div class="callout info">
+          <div class="callout-title">Aula 4 — Infraestrutura Local com Docker Compose</div>
+          Suba PostgreSQL e Redis localmente com um único comando, sem instalar nada diretamente na sua máquina.
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">Tarefa para casa</div>
+          Crie um modelo <code>PedidoCreate</code> com campos: <code>cliente</code> (str, min 3 chars), <code>valor_total</code> (float, gt 0), <code>itens</code> (int, ge 1). Adicione um <code>@field_validator</code> que rejeita pedidos com <code>cliente</code> contendo números.
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(6)">← Anterior</button>
+        <span class="step-pill">8 de 8</span>
+        <button class="nav-btn primary" onclick="goTo(0)" style="background:var(--purple);border-color:var(--purple);">↺ Recomeçar</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+/* ─── Navegação ─────────────────────────────────────────────────────────────── */
+const sections = document.querySelectorAll('.section');
+const navItems = document.querySelectorAll('.nav-item');
+const pfill    = document.getElementById('pfill');
+const pct      = document.getElementById('pct');
+let current    = 0;
+const visited  = new Set([0]);
+
+function goTo(idx) {
+  sections[current].classList.remove('active');
+  navItems[current].classList.remove('active');
+  current = idx;
+  sections[current].classList.add('active');
+  navItems[current].classList.add('active');
+  visited.add(idx);
+  updateProgress();
+  window.scrollTo({ top: 0 });
+}
+
+function updateProgress() {
+  const p = Math.round((visited.size / sections.length) * 100);
+  pfill.style.width = p + '%';
+  pct.textContent   = p + '%';
+}
+
+updateProgress();
+
+/* ─── Copiar código ─────────────────────────────────────────────────────────── */
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copiado!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copiar';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>

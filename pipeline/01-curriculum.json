@@ -1,0 +1,198 @@
+{
+  "meta": {
+    "status": "ready",
+    "created_at": "2026-04-07",
+    "course_title": "Desenvolvimento de Web APIs REST - Indo além do Básico",
+    "language": "pt-BR",
+    "total_estimated_hours": 4.0,
+    "agent": "curriculum-designer"
+  },
+  "payload": {
+    "modules": [
+      {
+        "id": "M01",
+        "title": "Fundamentos de APIs Web Backend e REST",
+        "description": "Revisão rápida dos conceitos fundamentais de API Web Backend: métodos HTTP, códigos de status HTTP e o padrão REST.",
+        "estimated_hours": 0.25,
+        "prerequisites": [],
+        "learning_objectives": [
+          {
+            "id": "M01-LO01",
+            "description": "Identificar e diferenciar os principais métodos HTTP (GET, POST, PUT, PATCH, DELETE) e seus casos de uso corretos em APIs REST."
+          },
+          {
+            "id": "M01-LO02",
+            "description": "Interpretar corretamente os códigos de status HTTP mais comuns (2xx, 4xx, 5xx) e associá-los às situações adequadas em uma API."
+          },
+          {
+            "id": "M01-LO03",
+            "description": "Descrever os princípios do padrão REST (statelessness, uniform interface, resource-based URLs) e explicar por que eles importam na construção de APIs."
+          }
+        ]
+      },
+      {
+        "id": "M02",
+        "title": "Ambiente de Desenvolvimento com UV e FastAPI",
+        "description": "Instalação e uso do gerenciador de projetos UV, criação de um projeto FastAPI básico com dois endpoints de exemplo e execução local.",
+        "estimated_hours": 0.25,
+        "prerequisites": ["M01"],
+        "learning_objectives": [
+          {
+            "id": "M02-LO01",
+            "description": "Instalar o UV e utilizá-lo para criar, gerenciar dependências e executar um projeto Python."
+          },
+          {
+            "id": "M02-LO02",
+            "description": "Criar um arquivo principal FastAPI com configuração mínima (instância da aplicação, dois endpoints funcionais) e executá-lo com o servidor Uvicorn."
+          },
+          {
+            "id": "M02-LO03",
+            "description": "Navegar pela documentação interativa gerada automaticamente pelo FastAPI (Swagger UI / Redoc) para testar endpoints."
+          }
+        ]
+      },
+      {
+        "id": "M03",
+        "title": "Validação de Dados com Pydantic e Controle de Status HTTP",
+        "description": "Uso do Pydantic para validar tipos de dados de entrada nos endpoints e controle preciso do código de status da resposta HTTP com o objeto Response do FastAPI.",
+        "estimated_hours": 0.5,
+        "prerequisites": ["M02"],
+        "learning_objectives": [
+          {
+            "id": "M03-LO01",
+            "description": "Definir modelos Pydantic (BaseModel) para validar e serializar dados de entrada em endpoints FastAPI."
+          },
+          {
+            "id": "M03-LO02",
+            "description": "Aplicar validadores de campo do Pydantic (Field, @field_validator, model_validator) para impor regras de negócio nos dados recebidos."
+          },
+          {
+            "id": "M03-LO03",
+            "description": "Configurar o código de status padrão de um endpoint e retornar dinamicamente códigos de status diferentes usando o objeto Response do FastAPI."
+          },
+          {
+            "id": "M03-LO04",
+            "description": "Retornar respostas de erro estruturadas (JSONResponse com status 4xx/5xx) de forma explícita em situações de validação ou regra de negócio."
+          }
+        ]
+      },
+      {
+        "id": "M04",
+        "title": "Infraestrutura Local com Docker Compose",
+        "description": "Uso de containers Docker para provisionar PostgreSQL e Redis localmente via docker compose, sem necessidade de instalação direta nas máquinas.",
+        "estimated_hours": 0.33,
+        "prerequisites": ["M02"],
+        "learning_objectives": [
+          {
+            "id": "M04-LO01",
+            "description": "Escrever um arquivo docker-compose.yml capaz de subir serviços PostgreSQL e Redis com configurações básicas de ambiente e porta."
+          },
+          {
+            "id": "M04-LO02",
+            "description": "Utilizar os comandos essenciais do Docker Compose (up, down, logs, ps) para gerenciar o ciclo de vida dos serviços."
+          },
+          {
+            "id": "M04-LO03",
+            "description": "Verificar a conectividade dos serviços provisionados (postgres, redis) a partir de uma aplicação Python local."
+          }
+        ]
+      },
+      {
+        "id": "M05",
+        "title": "Persistência de Dados com SQLModel e PostgreSQL",
+        "description": "Modelagem de entidades, criação de tabelas, e operações CRUD completas em PostgreSQL usando SQLModel como ORM dentro do FastAPI.",
+        "estimated_hours": 0.5,
+        "prerequisites": ["M03", "M04"],
+        "learning_objectives": [
+          {
+            "id": "M05-LO01",
+            "description": "Definir modelos SQLModel que funcionam simultaneamente como tabelas do banco de dados e schemas Pydantic de validação."
+          },
+          {
+            "id": "M05-LO02",
+            "description": "Configurar a conexão com PostgreSQL e gerenciar sessões de banco de dados como dependências injetadas (Depends) no FastAPI."
+          },
+          {
+            "id": "M05-LO03",
+            "description": "Implementar as operações CRUD (Create, Read, Update, Delete) usando as APIs de sessão do SQLModel."
+          },
+          {
+            "id": "M05-LO04",
+            "description": "Aplicar migrations básicas de esquema com a criação automática de tabelas via SQLModel.metadata.create_all."
+          }
+        ]
+      },
+      {
+        "id": "M06",
+        "title": "Paginação de Resultados",
+        "description": "Implementação de paginação por offset/limit de forma manual com SQLModel e de forma automatizada com a biblioteca fastapi-pagination (tipos Page e Cursor-Based).",
+        "estimated_hours": 0.83,
+        "prerequisites": ["M05"],
+        "learning_objectives": [
+          {
+            "id": "M06-LO01",
+            "description": "Implementar paginação manual utilizando os parâmetros OFFSET e LIMIT diretamente no statement select do SQLModel."
+          },
+          {
+            "id": "M06-LO02",
+            "description": "Integrar a biblioteca fastapi-pagination ao projeto FastAPI e configurar a paginação do tipo Page (page/size)."
+          },
+          {
+            "id": "M06-LO03",
+            "description": "Implementar paginação baseada em cursor (Cursor-Based) com fastapi-pagination, explicando suas vantagens sobre a paginação por offset em grandes volumes de dados."
+          },
+          {
+            "id": "M06-LO04",
+            "description": "Comparar as três abordagens de paginação (manual offset/limit, Page, Cursor-Based) e selecionar a mais adequada para diferentes cenários."
+          }
+        ]
+      },
+      {
+        "id": "M07",
+        "title": "Cache de Dados com Redis",
+        "description": "Implementação de uma camada de cache usando Redis para reduzir a carga no banco de dados e melhorar o tempo de resposta dos endpoints de leitura.",
+        "estimated_hours": 0.83,
+        "prerequisites": ["M05", "M04"],
+        "learning_objectives": [
+          {
+            "id": "M07-LO01",
+            "description": "Configurar a conexão com Redis no projeto FastAPI usando a biblioteca redis-py (ou aioredis) e injetá-la como dependência."
+          },
+          {
+            "id": "M07-LO02",
+            "description": "Implementar o padrão Cache-Aside em endpoints de leitura: verificar o cache antes de consultar o banco, armazenar o resultado e definir TTL."
+          },
+          {
+            "id": "M07-LO03",
+            "description": "Implementar a invalidação de cache nos endpoints de escrita (POST, PUT, PATCH, DELETE) para garantir consistência dos dados."
+          },
+          {
+            "id": "M07-LO04",
+            "description": "Avaliar os trade-offs do uso de cache (consistência vs. performance) e definir estratégias de TTL adequadas para diferentes tipos de dado."
+          }
+        ]
+      },
+      {
+        "id": "M08",
+        "title": "Documentação Interativa com Scalar UI (Conteúdo Extra)",
+        "description": "Substituição da documentação padrão Swagger UI pelo Scalar UI para oferecer uma interface de documentação mais moderna e customizável.",
+        "estimated_hours": 0.33,
+        "prerequisites": ["M02"],
+        "learning_objectives": [
+          {
+            "id": "M08-LO01",
+            "description": "Desabilitar a documentação padrão do FastAPI (Swagger UI e ReDoc) e configurar o Scalar UI como interface de documentação principal."
+          },
+          {
+            "id": "M08-LO02",
+            "description": "Personalizar a aparência e as configurações do Scalar UI (tema, título, versão) dentro do projeto FastAPI."
+          },
+          {
+            "id": "M08-LO03",
+            "description": "Comparar as diferenças de experiência de usuário entre Swagger UI e Scalar UI e justificar a escolha de cada um em diferentes contextos."
+          }
+        ]
+      }
+    ]
+  }
+}
