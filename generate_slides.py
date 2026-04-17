@@ -48,7 +48,7 @@ _LABEL_RE = re.compile(
 
 def _extract_field(text: str, field_name: str) -> Optional[str]:
     """Extrai o valor de um campo **Field:** do texto do slide."""
-    pattern = rf'\*\*{re.escape(field_name)}:\*\*\s*(.+?)(?=\n\*\*|\Z)'
+    pattern = rf'\*\*{re.escape(field_name)}:\*\*\s*(.*?)(?=\n\*\*|\Z)'
     m = re.search(pattern, text, re.DOTALL)
     if not m:
         return None
