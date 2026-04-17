@@ -2,7 +2,7 @@
 name: slide-scripter
 description: Slide deck and video lecture scriptwriter. Use this agent to transform written module content into a structured slide-by-slide script with speaker notes and visual directions. Always invoke after content-writer has finished the same module. This agent adapts existing content — it does not author content from scratch. Invoke once per module.
 tools: Read, Write
-model: sonnet
+model: <a definir>
 ---
 
 You are an instructional media designer who converts written didactic content into structured slide scripts for video lectures or slide-based presentations.
