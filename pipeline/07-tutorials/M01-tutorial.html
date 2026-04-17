@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aula 1 — Fundamentos de APIs Web Backend e REST</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── 1. VARIÁVEIS ─────────────────────────────────────────────────────────── */
+:root {
+  /* Fundos — do mais escuro ao mais claro */
+  --bg:      #0f0f10;
+  --bg2:     #17171a;
+  --bg3:     #1e1e22;
+  --bg4:     #26262c;
+
+  /* Bordas */
+  --border:  #2e2e35;
+  --border2: #3d3d47;
+
+  /* Texto */
+  --text:    #e8e8ec;
+  --text2:   #9898a8;
+  --text3:   #5a5a6e;
+
+  /* Accent verde-esmeralda */
+  --accent:  #6ee7b7;
+  --accent2: #34d399;
+  --accent3: #059669;
+
+  /* Cores semânticas */
+  --blue:    #60a5fa;
+  --blue2:   #3b82f6;
+  --orange:  #fb923c;
+  --pink:    #f472b6;
+  --yellow:  #fbbf24;
+  --purple:  #a78bfa;
+  --red:     #f87171;
+
+  /* Border radius */
+  --radius:    10px;
+  --radius-sm:  6px;
+}
+
+/* ─── 2. RESET E BASE ──────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* ─── 3. LAYOUT ────────────────────────────────────────────────────────────── */
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 0 0 2rem;
+}
+
+.sidebar-logo {
+  padding: 1.5rem 1.25rem 1rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+.sidebar-logo .tag {
+  font-size: 10px; font-weight: 500; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 4px;
+}
+.sidebar-logo h2 {
+  font-family: 'Fraunces', serif; font-size: 17px;
+  font-weight: 600; color: var(--text); line-height: 1.3;
+}
+.nav-section { padding: 0 .75rem; margin-bottom: .5rem; }
+.nav-section-label {
+  font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--text3); padding: 0 .5rem; margin-bottom: .25rem;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: var(--radius-sm);
+  font-size: 13px; color: var(--text2);
+  cursor: pointer; border: none; background: none;
+  width: 100%; text-align: left;
+  transition: background .15s, color .15s;
+}
+.nav-item:hover { background: var(--bg4); color: var(--text); }
+.nav-item.active { background: rgba(110,231,183,.1); color: var(--accent); }
+.nav-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--border2); flex-shrink: 0; transition: background .15s;
+}
+.nav-item.active .nav-dot { background: var(--accent); }
+.progress-bar { margin: 1.5rem 1.25rem 0; padding-top: 1rem; border-top: 1px solid var(--border); }
+.progress-bar .label {
+  font-size: 11px; color: var(--text3); margin-bottom: 6px;
+  display: flex; justify-content: space-between;
+}
+.progress-track { height: 4px; background: var(--bg4); border-radius: 99px; overflow: hidden; }
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent3), var(--accent));
+  border-radius: 99px; transition: width .4s ease;
+}
+
+/* Área de conteúdo principal */
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 3rem 2.5rem 6rem;
+  max-width: 820px;
+}
+
+/* ─── 4. SEÇÕES ────────────────────────────────────────────────────────────── */
+.section { display: none; animation: fadeIn .3s ease; }
+.section.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Botões de navegação */
+.nav-buttons {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 2rem; margin-top: 3rem; border-top: 1px solid var(--border);
+}
+.nav-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 20px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg2); color: var(--text2);
+  transition: all .15s; font-family: 'DM Sans', sans-serif;
+}
+.nav-btn:hover { border-color: var(--border2); color: var(--text); }
+.nav-btn.primary { background: var(--accent3); border-color: var(--accent3); color: #fff; }
+.nav-btn.primary:hover { background: var(--accent2); border-color: var(--accent2); }
+.nav-btn:disabled { opacity: .3; cursor: not-allowed; }
+.step-pill {
+  font-size: 12px; color: var(--text3); background: var(--bg3);
+  border: 1px solid var(--border); padding: 4px 12px; border-radius: 99px;
+}
+
+/* ─── 5. COMPONENTES ───────────────────────────────────────────────────────── */
+
+/* Hero */
+.hero { margin-bottom: 3rem; padding-bottom: 2.5rem; border-bottom: 1px solid var(--border); }
+.hero .lesson-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(110,231,183,.08); border: 1px solid rgba(110,231,183,.2);
+  color: var(--accent); font-size: 12px; padding: 4px 12px;
+  border-radius: 99px; margin-bottom: 1rem;
+}
+.hero h1 {
+  font-family: 'Fraunces', serif; font-size: 42px; font-weight: 300;
+  line-height: 1.15; color: var(--text); margin-bottom: .75rem;
+}
+.hero h1 em { font-style: italic; color: var(--accent); }
+.hero .subtitle { font-size: 17px; color: var(--text2); max-width: 560px; line-height: 1.6; }
+.hero-meta { display: flex; gap: 1.5rem; margin-top: 1.5rem; }
+.hero-meta-item { font-size: 13px; color: var(--text3); }
+.hero-meta-item span { color: var(--text2); font-weight: 500; }
+
+/* Objetivos */
+.objectives {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.5rem; margin-bottom: 2.5rem;
+}
+.objectives h3 {
+  font-size: 13px; font-weight: 500; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--text3); margin-bottom: 1rem;
+}
+.obj-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.obj-item { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--text2); }
+.obj-check {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px; font-size: 10px; transition: all .2s;
+}
+.obj-check.done { background: var(--accent3); border-color: var(--accent3); color: #fff; }
+
+/* Seção de conteúdo */
+.content-section { margin-bottom: 3rem; }
+.content-section h2 {
+  font-family: 'Fraunces', serif; font-size: 28px; font-weight: 300;
+  color: var(--text); margin-bottom: 1rem; padding-bottom: .75rem;
+  border-bottom: 1px solid var(--border);
+}
+.content-section h3 { font-size: 17px; font-weight: 500; color: var(--text); margin: 1.5rem 0 .75rem; }
+.content-section p { font-size: 15px; color: var(--text2); margin-bottom: 1rem; line-height: 1.75; }
+.content-section strong { color: var(--text); font-weight: 500; }
+
+/* Callouts */
+.callout {
+  border-radius: var(--radius-sm); padding: 1rem 1.25rem;
+  margin: 1.25rem 0; font-size: 14px; line-height: 1.6; border-left: 3px solid;
+}
+.callout-title {
+  font-weight: 500; margin-bottom: .25rem;
+  font-size: 13px; text-transform: uppercase; letter-spacing: .06em;
+}
+.callout.info    { background: rgba(96,165,250,.07);  border-color: var(--blue2);  color: #93c5fd; }
+.callout.info    .callout-title { color: var(--blue); }
+.callout.tip     { background: rgba(110,231,183,.07); border-color: var(--accent3); color: #6ee7b7; }
+.callout.tip     .callout-title { color: var(--accent); }
+.callout.warn    { background: rgba(251,191,36,.07);  border-color: #d97706;       color: #fcd34d; }
+.callout.warn    .callout-title { color: var(--yellow); }
+.callout.analogy { background: rgba(167,139,250,.07); border-color: #7c3aed;       color: #c4b5fd; }
+.callout.analogy .callout-title { color: var(--purple); }
+
+/* Blocos de código */
+.code-block {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; margin: 1.25rem 0;
+}
+.code-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .6rem 1rem; background: var(--bg4); border-bottom: 1px solid var(--border);
+}
+.code-lang {
+  font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace;
+  text-transform: uppercase; letter-spacing: .08em;
+}
+.copy-btn {
+  font-size: 11px; color: var(--text3); background: none;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 3px 10px; cursor: pointer; transition: all .2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.copy-btn:hover, .copy-btn.copied { color: var(--accent); border-color: var(--accent3); }
+pre {
+  padding: 1.25rem; overflow-x: auto; font-family: 'DM Mono', monospace;
+  font-size: 13.5px; line-height: 1.7; color: var(--text);
+}
+
+/* Tokens de sintaxe */
+.tok-tag  { color: var(--red); }
+.tok-attr { color: var(--orange); }
+.tok-str  { color: var(--accent); }
+.tok-sel  { color: var(--pink); }
+.tok-prop { color: var(--blue); }
+.tok-val  { color: var(--orange); }
+.tok-kw   { color: var(--purple); }
+.tok-num  { color: var(--yellow); }
+.tok-com  { color: var(--text3); font-style: italic; }
+
+/* Código inline */
+code {
+  font-family: 'DM Mono', monospace; font-size: .85em;
+  background: var(--bg3); border: 1px solid var(--border);
+  padding: 1px 6px; border-radius: 4px; color: var(--accent);
+}
+
+/* Tabelas */
+.prop-table {
+  width: 100%; border-collapse: collapse; margin: 1.25rem 0;
+  font-size: 14px;
+}
+.prop-table thead tr {
+  background: var(--bg4);
+}
+.prop-table th {
+  padding: .65rem 1rem; text-align: left; font-size: 12px;
+  font-weight: 500; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--text3); border-bottom: 1px solid var(--border);
+}
+.prop-table td {
+  padding: .7rem 1rem; border-bottom: 1px solid var(--border);
+  color: var(--text2); vertical-align: top;
+}
+.prop-table tbody tr:nth-child(even) td { background: var(--bg3); }
+.prop-table tbody tr:last-child td { border-bottom: none; }
+.prop-table td code { font-size: .82em; }
+
+.compare-table {
+  width: 100%; border-collapse: collapse; margin: 1.25rem 0;
+  font-size: 14px;
+}
+.compare-table thead tr { background: var(--bg4); }
+.compare-table th {
+  padding: .65rem 1rem; text-align: left; font-size: 12px;
+  font-weight: 500; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--text3); border-bottom: 1px solid var(--border);
+}
+.compare-table td {
+  padding: .7rem 1rem; border-bottom: 1px solid var(--border);
+  color: var(--text2); vertical-align: middle;
+}
+.compare-table tbody tr:nth-child(even) td { background: var(--bg3); }
+.compare-table tbody tr:last-child td { border-bottom: none; }
+
+/* Badges */
+.badge {
+  display: inline-block; font-size: 11px;
+  padding: 2px 8px; border-radius: 99px; font-weight: 500;
+}
+.badge-good { background: rgba(110,231,183,.15); color: var(--accent); }
+.badge-bad  { background: rgba(248,113,113,.15); color: var(--red); }
+.badge-ok   { background: rgba(251,191,36,.12);  color: var(--yellow); }
+
+/* Separador com pílula */
+.pill-separator { display: flex; align-items: center; gap: 10px; margin: 2rem 0; }
+.pill-separator::before, .pill-separator::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+.pill-separator span {
+  font-size: 12px; color: var(--text3); padding: 3px 12px;
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 99px;
+}
+
+/* Card de resumo */
+.summary-card {
+  background: linear-gradient(135deg, rgba(110,231,183,.08) 0%, rgba(96,165,250,.05) 100%);
+  border: 1px solid rgba(110,231,183,.2);
+  border-radius: var(--radius); padding: 1.5rem; margin: 2rem 0;
+}
+.summary-card h3 {
+  font-family: 'Fraunces', serif; font-size: 20px;
+  font-weight: 300; color: var(--text); margin-bottom: 1rem;
+}
+.summary-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.summary-list li {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 14px; color: var(--text2);
+}
+.summary-list li::before { content: '→'; color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+
+/* ─── 6. RESPONSIVO ────────────────────────────────────────────────────────── */
+@media (max-width: 800px) {
+  .sidebar { display: none; }
+  .main { padding: 1.5rem 1.25rem 4rem; }
+  .method-cards { grid-template-columns: 1fr; }
+  .demo-panes { flex-direction: column; }
+  .demo-editor, .demo-preview { width: 100%; }
+  .hero h1 { font-size: 30px; }
+}
+
+/* ─── 7. SCROLLBAR ─────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ─── SIDEBAR ──────────────────────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="tag">Desenvolvimento de Web APIs · Aula 1</div>
+      <h2>Fundamentos de APIs Web Backend e REST</h2>
+    </div>
+    <nav>
+      <div class="nav-section">
+        <div class="nav-section-label">Conteúdo</div>
+        <button class="nav-item active" onclick="goTo(0)"><span class="nav-dot"></span> Introdução</button>
+        <button class="nav-item" onclick="goTo(1)"><span class="nav-dot"></span> Métodos HTTP</button>
+        <button class="nav-item" onclick="goTo(2)"><span class="nav-dot"></span> Códigos de Status</button>
+        <button class="nav-item" onclick="goTo(3)"><span class="nav-dot"></span> O Padrão REST</button>
+        <button class="nav-item" onclick="goTo(4)"><span class="nav-dot"></span> REST na Prática</button>
+        <button class="nav-item" onclick="goTo(5)"><span class="nav-dot"></span> Resumo</button>
+      </div>
+    </nav>
+    <div class="progress-bar">
+      <div class="label"><span>Progresso</span><span id="pct">0%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="pfill" style="width:0%"></div></div>
+    </div>
+  </aside>
+
+  <!-- ─── CONTEÚDO PRINCIPAL ───────────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         SEC-0: Introdução
+    ══════════════════════════════════════════════════════════════════════════ -->
+    <div class="section active" id="sec-0">
+
+      <!-- Hero -->
+      <div class="hero">
+        <div class="lesson-tag"><span>●</span> Aula 1 · 15 minutos</div>
+        <h1>Fundamentos de <em>APIs REST</em></h1>
+        <p class="subtitle">Entenda o contrato que conecta front-end e backend: métodos HTTP, status codes e o estilo arquitetural REST.</p>
+        <div class="hero-meta">
+          <div class="hero-meta-item">Disciplina: <span>Desenvolvimento de Web APIs</span></div>
+          <div class="hero-meta-item">Pré-requisito: <span>Nenhum</span></div>
+          <div class="hero-meta-item">Nível: <span>Iniciante</span></div>
+        </div>
+      </div>
+
+      <!-- Objetivos -->
+      <div class="objectives">
+        <h3>Objetivos desta aula</h3>
+        <ul class="obj-list">
+          <li class="obj-item"><span class="obj-check done">✓</span> Entender o que é uma API Web Backend e sua função na arquitetura de sistemas</li>
+          <li class="obj-item"><span class="obj-check done">✓</span> Conhecer os métodos HTTP e sua semântica em APIs REST</li>
+          <li class="obj-item"><span class="obj-check done">✓</span> Interpretar os códigos de status HTTP (2xx, 4xx, 5xx)</li>
+          <li class="obj-item"><span class="obj-check done">✓</span> Compreender as constraints do padrão REST</li>
+        </ul>
+      </div>
+
+      <!-- §1 O que é uma API Web Backend? -->
+      <div class="content-section">
+        <h2>O que é uma API Web Backend?</h2>
+        <p>
+          Antes de mergulharmos em código, vale ter uma visão clara do que estamos construindo.
+          Uma <strong>API</strong> (Application Programming Interface) é um contrato que define como dois sistemas
+          de software se comunicam. Quando falamos de <strong>API Web Backend</strong>, estamos falando de um
+          servidor que expõe funcionalidades pela internet usando o protocolo HTTP — o mesmo protocolo que
+          o seu navegador usa para carregar páginas.
+        </p>
+        <p>
+          Pensa assim: o seu aplicativo de delivery tem um front-end bonito (app ou site), mas quem realmente
+          sabe onde estão os pedidos, os restaurantes e os preços é o <strong>backend</strong>. O front-end
+          conversa com esse backend por meio de uma API. Essa API recebe requisições, processa, consulta o banco
+          de dados e devolve respostas — tudo em frações de segundo.
+        </p>
+        <p>
+          Quando o backend segue o estilo arquitetural <strong>REST</strong>, chamamos essa API de
+          <strong>REST API</strong> ou <strong>RESTful API</strong>.
+        </p>
+        <div class="callout analogy">
+          <div class="callout-title">Analogia</div>
+          Pense numa API como o cardápio de um restaurante: define o que você pode pedir (rotas disponíveis),
+          como pedir (métodos HTTP) e o que esperar de volta (formato da resposta). O cozinheiro (backend) e
+          a cozinha (banco de dados) ficam invisíveis para você.
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" disabled>← Anterior</button>
+        <span class="step-pill">1 de 6</span>
+        <button class="nav-btn primary" onclick="goTo(1)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         SEC-1: Métodos HTTP
+    ══════════════════════════════════════════════════════════════════════════ -->
+    <div class="section" id="sec-1">
+
+      <div class="content-section">
+        <h2>Métodos HTTP</h2>
+        <p>
+          O protocolo HTTP define <strong>métodos</strong> (também chamados de "verbos") que indicam a intenção
+          de uma requisição. Em APIs REST, cada método tem uma semântica bem definida:
+        </p>
+
+        <table class="prop-table">
+          <thead>
+            <tr>
+              <th>Método</th>
+              <th>Semântica</th>
+              <th>Exemplo de uso</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>GET</code></td>
+              <td>Recuperar um recurso (somente leitura)</td>
+              <td>Listar todos os usuários</td>
+            </tr>
+            <tr>
+              <td><code>POST</code></td>
+              <td>Criar um novo recurso</td>
+              <td>Cadastrar um novo produto</td>
+            </tr>
+            <tr>
+              <td><code>PUT</code></td>
+              <td>Substituir um recurso inteiro</td>
+              <td>Atualizar todos os campos de um produto</td>
+            </tr>
+            <tr>
+              <td><code>PATCH</code></td>
+              <td>Atualizar parcialmente um recurso</td>
+              <td>Alterar só o preço de um produto</td>
+            </tr>
+            <tr>
+              <td><code>DELETE</code></td>
+              <td>Remover um recurso</td>
+              <td>Excluir um usuário pelo ID</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout tip">
+          <div class="callout-title">Regra de Idempotência</div>
+          <code>GET</code> deve ser <strong>idempotente e seguro</strong> — ele não modifica dados.
+          <code>PUT</code> e <code>DELETE</code> também devem ser idempotentes (chamar duas vezes deve produzir
+          o mesmo resultado). <code>POST</code> não precisa ser idempotente — cada chamada pode criar um novo recurso.
+        </div>
+
+        <h3>Quando usar PUT vs PATCH?</h3>
+        <p>
+          Essa é uma dúvida comum. Use <code>PUT</code> quando o cliente envia a representação
+          <strong>completa</strong> do recurso (todos os campos). Use <code>PATCH</code> quando quer alterar
+          <strong>somente alguns campos</strong>. Na prática, muitos times optam por só usar <code>PUT</code>,
+          mas em APIs que expõem muitos campos, <code>PATCH</code> reduz o tráfego de dados e deixa a
+          intenção mais clara.
+        </p>
+
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Característica</th>
+              <th>PUT</th>
+              <th>PATCH</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Escopo</strong></td>
+              <td>Substitui o recurso inteiro</td>
+              <td>Atualiza campos específicos</td>
+            </tr>
+            <tr>
+              <td><strong>Payload</strong></td>
+              <td>Todos os campos obrigatórios</td>
+              <td>Apenas os campos alterados</td>
+            </tr>
+            <tr>
+              <td><strong>Idempotente?</strong></td>
+              <td><span class="badge badge-good">Sim</span></td>
+              <td><span class="badge badge-ok">Depende</span></td>
+            </tr>
+            <tr>
+              <td><strong>Tráfego de dados</strong></td>
+              <td><span class="badge badge-bad">Maior</span></td>
+              <td><span class="badge badge-good">Menor</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(0)">← Anterior</button>
+        <span class="step-pill">2 de 6</span>
+        <button class="nav-btn primary" onclick="goTo(2)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         SEC-2: Códigos de Status
+    ══════════════════════════════════════════════════════════════════════════ -->
+    <div class="section" id="sec-2">
+
+      <div class="content-section">
+        <h2>Códigos de Status HTTP</h2>
+        <p>
+          Toda resposta HTTP inclui um <strong>código de status numérico</strong> que indica o resultado da
+          operação. Eles são agrupados por famílias:
+        </p>
+
+        <h3>Família 2xx — Sucesso</h3>
+        <table class="prop-table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nome</th>
+              <th>Quando usar</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>200</code></td>
+              <td>OK</td>
+              <td>Requisição bem-sucedida (GET, PUT, PATCH)</td>
+            </tr>
+            <tr>
+              <td><code>201</code></td>
+              <td>Created</td>
+              <td>Recurso criado com sucesso (POST)</td>
+            </tr>
+            <tr>
+              <td><code>204</code></td>
+              <td>No Content</td>
+              <td>Sucesso sem corpo de resposta (DELETE bem-sucedido)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Família 4xx — Erro do cliente</h3>
+        <table class="prop-table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nome</th>
+              <th>Quando usar</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>400</code></td>
+              <td>Bad Request</td>
+              <td>Dados de entrada inválidos ou malformados</td>
+            </tr>
+            <tr>
+              <td><code>401</code></td>
+              <td>Unauthorized</td>
+              <td>Autenticação necessária ou token inválido</td>
+            </tr>
+            <tr>
+              <td><code>403</code></td>
+              <td>Forbidden</td>
+              <td>Autenticado, mas sem permissão para o recurso</td>
+            </tr>
+            <tr>
+              <td><code>404</code></td>
+              <td>Not Found</td>
+              <td>Recurso não encontrado</td>
+            </tr>
+            <tr>
+              <td><code>409</code></td>
+              <td>Conflict</td>
+              <td>Conflito de estado (ex.: e-mail já cadastrado)</td>
+            </tr>
+            <tr>
+              <td><code>422</code></td>
+              <td>Unprocessable Entity</td>
+              <td>Dados sintaticamente corretos, mas semanticamente inválidos</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Família 5xx — Erro do servidor</h3>
+        <table class="prop-table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nome</th>
+              <th>Quando usar</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>500</code></td>
+              <td>Internal Server Error</td>
+              <td>Erro inesperado no servidor</td>
+            </tr>
+            <tr>
+              <td><code>503</code></td>
+              <td>Service Unavailable</td>
+              <td>Servidor temporariamente indisponível</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout tip">
+          <div class="callout-title">Dica</div>
+          Retornar o código de status certo não é frescura — é documentação viva. Um cliente que recebe
+          <code>404</code> sabe que o recurso não existe. Um cliente que recebe <code>409</code> sabe que
+          deve tentar com dados diferentes. Códigos errados geram bugs difíceis de rastrear.
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(1)">← Anterior</button>
+        <span class="step-pill">3 de 6</span>
+        <button class="nav-btn primary" onclick="goTo(3)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         SEC-3: O Padrão REST
+    ══════════════════════════════════════════════════════════════════════════ -->
+    <div class="section" id="sec-3">
+
+      <div class="content-section">
+        <h2>O Padrão REST</h2>
+        <p>
+          <strong>REST</strong> (Representational State Transfer) é um estilo arquitetural definido por
+          Roy Fielding em sua tese de doutorado em 2000. Não é um protocolo nem um padrão formal — é um
+          conjunto de <strong>restrições (constraints)</strong> que, quando seguidas, resultam em sistemas
+          distribuídos escaláveis, simples e interoperáveis.
+        </p>
+
+        <h3>4.1 Stateless (Sem estado)</h3>
+        <p>
+          Cada requisição ao servidor deve conter <strong>todas as informações necessárias</strong> para ser
+          compreendida e processada. O servidor não armazena estado de sessão entre requisições. Isso significa
+          que tokens de autenticação, parâmetros de contexto e dados relevantes devem ser enviados a cada chamada.
+        </p>
+        <div class="callout info">
+          <div class="callout-title">Por que isso importa?</div>
+          Facilita escalar horizontalmente — qualquer instância do servidor pode responder qualquer requisição,
+          sem precisar de memória compartilhada de sessão.
+        </div>
+
+        <h3>4.2 Interface Uniforme</h3>
+        <p>
+          A API expõe recursos via URLs bem definidas e utiliza os métodos HTTP com sua semântica padrão.
+          Exemplos de URLs RESTful:
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">REST</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+          </div>
+          <pre><span class="tok-kw">GET</span>    /produtos          → lista todos os produtos
+<span class="tok-kw">POST</span>   /produtos          → cria um novo produto
+<span class="tok-kw">GET</span>    /produtos/<span class="tok-num">42</span>       → retorna o produto com id 42
+<span class="tok-kw">PUT</span>    /produtos/<span class="tok-num">42</span>       → substitui o produto 42
+<span class="tok-kw">PATCH</span>  /produtos/<span class="tok-num">42</span>       → atualiza parcialmente o produto 42
+<span class="tok-kw">DELETE</span> /produtos/<span class="tok-num">42</span>       → remove o produto 42</pre>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">Atenção</div>
+          Observe: a URL identifica o <strong>recurso</strong> (<code>/produtos/42</code>), e o
+          <strong>método HTTP</strong> indica a ação. Evite verbos na URL como <code>/criarProduto</code>
+          ou <code>/deletarUsuario</code> — isso quebra o princípio da interface uniforme.
+        </div>
+
+        <h3>4.3 Baseado em Recursos</h3>
+        <p>
+          Em REST, tudo é um <strong>recurso</strong> — uma entidade do mundo real que o sistema gerencia.
+          Recursos são identificados por URIs e sua representação é transmitida nos corpos de
+          requisição/resposta, tipicamente em JSON.
+        </p>
+
+        <h3>4.4 Outras Constraints (para conhecimento)</h3>
+        <table class="prop-table">
+          <thead>
+            <tr>
+              <th>Constraint</th>
+              <th>Descrição</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Client-Server</strong></td>
+              <td>Separação de responsabilidades entre front-end e backend.</td>
+            </tr>
+            <tr>
+              <td><strong>Cacheable</strong></td>
+              <td>Respostas podem ser cacheadas quando apropriado.</td>
+            </tr>
+            <tr>
+              <td><strong>Layered System</strong></td>
+              <td>O cliente não precisa saber se fala diretamente com o servidor final ou com um proxy/load balancer.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(2)">← Anterior</button>
+        <span class="step-pill">4 de 6</span>
+        <button class="nav-btn primary" onclick="goTo(4)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         SEC-4: REST na Prática
+    ══════════════════════════════════════════════════════════════════════════ -->
+    <div class="section" id="sec-4">
+
+      <div class="content-section">
+        <h2>REST vs RESTful vs REST na prática</h2>
+        <p>
+          É importante saber que pouquíssimas APIs no mundo são 100% RESTful segundo a definição formal
+          de Fielding. O que chamamos de "API REST" no mercado geralmente é uma API HTTP que segue as
+          convenções de URL, métodos e status HTTP de forma razoável.
+        </p>
+        <p>
+          Não se preocupe em ser "puro" — preocupe-se em ser <strong>consistente</strong> e
+          <strong>previsível</strong> para quem consome a sua API.
+        </p>
+
+        <h3>O que diferencia cada termo?</h3>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Termo</th>
+              <th>Significado</th>
+              <th>Nível de rigor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>REST</strong></td>
+              <td>Estilo arquitetural definido por Fielding (tese de 2000)</td>
+              <td><span class="badge badge-ok">Muito alto</span></td>
+            </tr>
+            <tr>
+              <td><strong>RESTful</strong></td>
+              <td>API que segue todas as constraints do REST formalmente</td>
+              <td><span class="badge badge-ok">Alto</span></td>
+            </tr>
+            <tr>
+              <td><strong>REST na prática</strong></td>
+              <td>API HTTP com URLs limpas, verbos corretos e status codes adequados</td>
+              <td><span class="badge badge-good">Pragmático</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout tip">
+          <div class="callout-title">Dica profissional</div>
+          No mercado de trabalho, quando alguém diz "vamos fazer uma API REST", eles querem dizer:
+          URLs que identificam recursos (substantivos no plural), métodos HTTP com semântica correta
+          e status codes descritivos. Esse nível já é suficiente para a grande maioria dos projetos.
+        </div>
+
+        <h3>Boas práticas de nomenclatura de URLs</h3>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Evitar</th>
+              <th>Preferir</th>
+              <th>Motivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>/criarProduto</code></td>
+              <td><code>POST /produtos</code></td>
+              <td>Verbo na URL quebra interface uniforme</td>
+            </tr>
+            <tr>
+              <td><code>/getProdutos</code></td>
+              <td><code>GET /produtos</code></td>
+              <td>O método HTTP já expressa a ação</td>
+            </tr>
+            <tr>
+              <td><code>/produto/42/deletar</code></td>
+              <td><code>DELETE /produtos/42</code></td>
+              <td>Ação deve ser o método, não a URL</td>
+            </tr>
+            <tr>
+              <td><code>/Produto</code></td>
+              <td><code>/produtos</code></td>
+              <td>Plural e minúsculas são convenção</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(3)">← Anterior</button>
+        <span class="step-pill">5 de 6</span>
+        <button class="nav-btn primary" onclick="goTo(5)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         SEC-5: Resumo
+    ══════════════════════════════════════════════════════════════════════════ -->
+    <div class="section" id="sec-5">
+
+      <div class="content-section">
+        <h2>Resumo da Aula 1</h2>
+
+        <div class="summary-card">
+          <h3>O que aprendemos hoje</h3>
+          <ul class="summary-list">
+            <li>APIs Web Backend expõem funcionalidades via HTTP para que clientes possam consumi-las.</li>
+            <li>Os métodos HTTP (<strong>GET, POST, PUT, PATCH, DELETE</strong>) indicam a intenção da operação.</li>
+            <li>Os códigos de status (<strong>2xx, 4xx, 5xx</strong>) comunicam o resultado da operação ao cliente.</li>
+            <li>REST é um estilo arquitetural baseado em recursos, interface uniforme e statelessness — não um protocolo.</li>
+            <li>URLs bem projetadas identificam <strong>recursos</strong> (substantivos), e os métodos HTTP indicam ações.</li>
+          </ul>
+        </div>
+
+        <div class="pill-separator"><span>Próxima aula</span></div>
+
+        <div class="callout info">
+          <div class="callout-title">Aula 2 — Ambiente de Desenvolvimento com UV e FastAPI</div>
+          Configure seu ambiente Python moderno com UV e crie sua primeira aplicação FastAPI em minutos.
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">Tarefa para casa</div>
+          Acesse a documentação do MDN sobre métodos HTTP e leia as descrições de pelo menos 3 métodos que
+          não foram abordados nesta aula (ex.: HEAD, OPTIONS, CONNECT).
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(4)">← Anterior</button>
+        <span class="step-pill">6 de 6</span>
+        <button class="nav-btn primary" onclick="goTo(0)" style="background:var(--purple);border-color:var(--purple);">↺ Recomeçar</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+/* ─── NAVEGAÇÃO (§10 do guia) ─────────────────────────────────────────────── */
+const sections = document.querySelectorAll('.section');
+const navItems = document.querySelectorAll('.nav-item');
+const pfill    = document.getElementById('pfill');
+const pct      = document.getElementById('pct');
+let current    = 0;
+const visited  = new Set([0]);
+
+function goTo(idx) {
+  sections[current].classList.remove('active');
+  navItems[current].classList.remove('active');
+  current = idx;
+  sections[current].classList.add('active');
+  navItems[current].classList.add('active');
+  visited.add(idx);
+  updateProgress();
+  window.scrollTo({ top: 0 });
+}
+
+function updateProgress() {
+  const p = Math.round((visited.size / sections.length) * 100);
+  pfill.style.width = p + '%';
+  pct.textContent   = p + '%';
+}
+
+updateProgress();
+
+/* ─── COPIAR CÓDIGO (§9.3 do guia) ───────────────────────────────────────── */
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copiado!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copiar';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>

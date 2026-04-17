@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aula 4 — Infraestrutura Local com Docker Compose</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   1. VARIÁVEIS CSS
+   ============================================================ */
+:root {
+  /* Fundos — do mais escuro ao mais claro */
+  --bg:      #0f0f10;
+  --bg2:     #17171a;
+  --bg3:     #1e1e22;
+  --bg4:     #26262c;
+
+  /* Bordas */
+  --border:  #2e2e35;
+  --border2: #3d3d47;
+
+  /* Texto */
+  --text:    #e8e8ec;
+  --text2:   #9898a8;
+  --text3:   #5a5a6e;
+
+  /* Accent verde-esmeralda */
+  --accent:  #6ee7b7;
+  --accent2: #34d399;
+  --accent3: #059669;
+
+  /* Cores semânticas */
+  --blue:    #60a5fa;
+  --blue2:   #3b82f6;
+  --orange:  #fb923c;
+  --pink:    #f472b6;
+  --yellow:  #fbbf24;
+  --purple:  #a78bfa;
+  --red:     #f87171;
+
+  /* Border radius */
+  --radius:    10px;
+  --radius-sm:  6px;
+}
+
+/* ============================================================
+   2. RESET E BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* ============================================================
+   3. LAYOUT
+   ============================================================ */
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 0 0 2rem;
+}
+.sidebar-logo {
+  padding: 1.5rem 1.25rem 1rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+.sidebar-logo .tag {
+  font-size: 10px; font-weight: 500; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 4px;
+}
+.sidebar-logo h2 {
+  font-family: 'Fraunces', serif; font-size: 17px;
+  font-weight: 600; color: var(--text); line-height: 1.3;
+}
+.nav-section { padding: 0 .75rem; margin-bottom: .5rem; }
+.nav-section-label {
+  font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--text3); padding: 0 .5rem; margin-bottom: .25rem;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: var(--radius-sm);
+  font-size: 13px; color: var(--text2);
+  cursor: pointer; border: none; background: none;
+  width: 100%; text-align: left;
+  transition: background .15s, color .15s;
+}
+.nav-item:hover { background: var(--bg4); color: var(--text); }
+.nav-item.active { background: rgba(110,231,183,.1); color: var(--accent); }
+.nav-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--border2); flex-shrink: 0; transition: background .15s;
+}
+.nav-item.active .nav-dot { background: var(--accent); }
+.progress-bar { margin: 1.5rem 1.25rem 0; padding-top: 1rem; border-top: 1px solid var(--border); }
+.progress-bar .label {
+  font-size: 11px; color: var(--text3); margin-bottom: 6px;
+  display: flex; justify-content: space-between;
+}
+.progress-track { height: 4px; background: var(--bg4); border-radius: 99px; overflow: hidden; }
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent3), var(--accent));
+  border-radius: 99px; transition: width .4s ease;
+}
+
+/* Main content area */
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 3rem 2.5rem 6rem;
+  max-width: 820px;
+}
+
+/* ============================================================
+   4. SISTEMA DE SEÇÕES
+   ============================================================ */
+.section { display: none; animation: fadeIn .3s ease; }
+.section.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Nav buttons */
+.nav-buttons {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 2rem; margin-top: 3rem; border-top: 1px solid var(--border);
+}
+.nav-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 20px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg2); color: var(--text2);
+  transition: all .15s; font-family: 'DM Sans', sans-serif;
+}
+.nav-btn:hover { border-color: var(--border2); color: var(--text); }
+.nav-btn.primary { background: var(--accent3); border-color: var(--accent3); color: #fff; }
+.nav-btn.primary:hover { background: var(--accent2); border-color: var(--accent2); }
+.nav-btn:disabled { opacity: .3; cursor: not-allowed; }
+.step-pill {
+  font-size: 12px; color: var(--text3); background: var(--bg3);
+  border: 1px solid var(--border); padding: 4px 12px; border-radius: 99px;
+}
+
+/* ============================================================
+   5. COMPONENTES DE CONTEÚDO
+   ============================================================ */
+
+/* Hero */
+.hero { margin-bottom: 3rem; padding-bottom: 2.5rem; border-bottom: 1px solid var(--border); }
+.hero .lesson-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(110,231,183,.08); border: 1px solid rgba(110,231,183,.2);
+  color: var(--accent); font-size: 12px; padding: 4px 12px;
+  border-radius: 99px; margin-bottom: 1rem;
+}
+.hero h1 {
+  font-family: 'Fraunces', serif; font-size: 42px; font-weight: 300;
+  line-height: 1.15; color: var(--text); margin-bottom: .75rem;
+}
+.hero h1 em { font-style: italic; color: var(--accent); }
+.hero .subtitle { font-size: 17px; color: var(--text2); max-width: 560px; line-height: 1.6; }
+.hero-meta { display: flex; gap: 1.5rem; margin-top: 1.5rem; }
+.hero-meta-item { font-size: 13px; color: var(--text3); }
+.hero-meta-item span { color: var(--text2); font-weight: 500; }
+
+/* Objectives */
+.objectives {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.5rem; margin-bottom: 2.5rem;
+}
+.objectives h3 {
+  font-size: 13px; font-weight: 500; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--text3); margin-bottom: 1rem;
+}
+.obj-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.obj-item { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--text2); }
+.obj-check {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px; font-size: 10px; transition: all .2s;
+}
+.obj-check.done { background: var(--accent3); border-color: var(--accent3); color: #fff; }
+
+/* Content section */
+.content-section { margin-bottom: 3rem; }
+.content-section h2 {
+  font-family: 'Fraunces', serif; font-size: 28px; font-weight: 300;
+  color: var(--text); margin-bottom: 1rem; padding-bottom: .75rem;
+  border-bottom: 1px solid var(--border);
+}
+.content-section h3 { font-size: 17px; font-weight: 500; color: var(--text); margin: 1.5rem 0 .75rem; }
+.content-section p { font-size: 15px; color: var(--text2); margin-bottom: 1rem; line-height: 1.75; }
+.content-section strong { color: var(--text); font-weight: 500; }
+
+/* Lists */
+.content-section ul, .content-section ol {
+  padding-left: 1.5rem; margin-bottom: 1rem;
+}
+.content-section li { font-size: 15px; color: var(--text2); margin-bottom: .4rem; line-height: 1.75; }
+
+/* Callouts */
+.callout {
+  border-radius: var(--radius-sm); padding: 1rem 1.25rem;
+  margin: 1.25rem 0; font-size: 14px; line-height: 1.6; border-left: 3px solid;
+}
+.callout-title {
+  font-weight: 500; margin-bottom: .25rem;
+  font-size: 13px; text-transform: uppercase; letter-spacing: .06em;
+}
+.callout.info    { background: rgba(96,165,250,.07);  border-color: var(--blue2);  color: #93c5fd; }
+.callout.info    .callout-title { color: var(--blue); }
+.callout.tip     { background: rgba(110,231,183,.07); border-color: var(--accent3); color: #6ee7b7; }
+.callout.tip     .callout-title { color: var(--accent); }
+.callout.warn    { background: rgba(251,191,36,.07);  border-color: #d97706;       color: #fcd34d; }
+.callout.warn    .callout-title { color: var(--yellow); }
+.callout.analogy { background: rgba(167,139,250,.07); border-color: #7c3aed;       color: #c4b5fd; }
+.callout.analogy .callout-title { color: var(--purple); }
+
+/* Code blocks */
+.code-block {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; margin: 1.25rem 0;
+}
+.code-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .6rem 1rem; background: var(--bg4); border-bottom: 1px solid var(--border);
+}
+.code-lang {
+  font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace;
+  text-transform: uppercase; letter-spacing: .08em;
+}
+.copy-btn {
+  font-size: 11px; color: var(--text3); background: none;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 3px 10px; cursor: pointer; transition: all .2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.copy-btn:hover, .copy-btn.copied { color: var(--accent); border-color: var(--accent3); }
+pre {
+  padding: 1.25rem; overflow-x: auto; font-family: 'DM Mono', monospace;
+  font-size: 13.5px; line-height: 1.7; color: var(--text);
+}
+
+/* Syntax tokens */
+.tok-tag  { color: var(--red); }
+.tok-attr { color: var(--orange); }
+.tok-str  { color: var(--accent); }
+.tok-sel  { color: var(--pink); }
+.tok-prop { color: var(--blue); }
+.tok-val  { color: var(--orange); }
+.tok-kw   { color: var(--purple); }
+.tok-num  { color: var(--yellow); }
+.tok-com  { color: var(--text3); font-style: italic; }
+
+/* Inline code */
+code {
+  font-family: 'DM Mono', monospace; font-size: .85em;
+  background: var(--bg3); border: 1px solid var(--border);
+  padding: 1px 6px; border-radius: 4px; color: var(--accent);
+}
+pre code {
+  background: none; border: none; padding: 0; font-size: inherit; color: inherit;
+}
+
+/* Best practice cards */
+.best-practice {
+  display: flex; gap: 12px; padding: 1rem 1.25rem;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); margin: .75rem 0; font-size: 14px; color: var(--text2);
+}
+.bp-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+/* Definition list style */
+.def-list { list-style: none; display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem; }
+.def-item { display: flex; flex-direction: column; gap: .25rem; }
+.def-term {
+  font-size: 14px; font-weight: 500; color: var(--text);
+  font-family: 'DM Mono', monospace;
+}
+.def-term em { font-style: normal; color: var(--accent); }
+.def-desc { font-size: 14px; color: var(--text2); line-height: 1.65; padding-left: 1rem; border-left: 2px solid var(--border2); }
+
+/* Summary card */
+.summary-card {
+  background: linear-gradient(135deg, rgba(110,231,183,.08) 0%, rgba(96,165,250,.05) 100%);
+  border: 1px solid rgba(110,231,183,.2);
+  border-radius: var(--radius); padding: 1.5rem; margin: 2rem 0;
+}
+.summary-card h3 {
+  font-family: 'Fraunces', serif; font-size: 20px;
+  font-weight: 300; color: var(--text); margin-bottom: 1rem;
+}
+.summary-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.summary-list li {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 14px; color: var(--text2);
+}
+.summary-list li::before { content: '→'; color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+
+/* Pill separator */
+.pill-separator { display: flex; align-items: center; gap: 10px; margin: 2rem 0; }
+.pill-separator::before, .pill-separator::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+.pill-separator span {
+  font-size: 12px; color: var(--text3); padding: 3px 12px;
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 99px;
+}
+
+/* ============================================================
+   6. RESPONSIVO
+   ============================================================ */
+@media (max-width: 800px) {
+  .sidebar { display: none; }
+  .main { padding: 1.5rem 1.25rem 4rem; }
+  .hero h1 { font-size: 30px; }
+  .hero-meta { flex-direction: column; gap: .75rem; }
+}
+
+/* ============================================================
+   7. SCROLLBAR PERSONALIZADA
+   ============================================================ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ============================================================
+       SIDEBAR
+       ============================================================ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="tag">Web APIs · Aula 4</div>
+      <h2>Infraestrutura com Docker Compose</h2>
+    </div>
+    <nav>
+      <div class="nav-section">
+        <div class="nav-section-label">Conteúdo</div>
+        <button class="nav-item active" onclick="goTo(0)"><span class="nav-dot"></span> Introdução</button>
+        <button class="nav-item" onclick="goTo(1)"><span class="nav-dot"></span> Conceitos Docker</button>
+        <button class="nav-item" onclick="goTo(2)"><span class="nav-dot"></span> docker-compose.yml</button>
+        <button class="nav-item" onclick="goTo(3)"><span class="nav-dot"></span> Comandos Essenciais</button>
+        <button class="nav-item" onclick="goTo(4)"><span class="nav-dot"></span> Verificando Conectividade</button>
+        <button class="nav-item" onclick="goTo(5)"><span class="nav-dot"></span> Boas Práticas</button>
+        <button class="nav-item" onclick="goTo(6)"><span class="nav-dot"></span> Resumo</button>
+      </div>
+    </nav>
+    <div class="progress-bar">
+      <div class="label"><span>Progresso</span><span id="pct">0%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="pfill" style="width:0%"></div></div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       MAIN CONTENT
+       ============================================================ -->
+  <main class="main">
+
+    <!-- ============================================================
+         SEC-0: INTRODUÇÃO
+         ============================================================ -->
+    <div class="section active" id="sec-0">
+
+      <!-- Hero -->
+      <div class="hero">
+        <div class="lesson-tag"><span>●</span> Aula 4 · 20 minutos</div>
+        <h1>Infraestrutura com <em>Docker Compose</em></h1>
+        <p class="subtitle">Suba PostgreSQL e Redis localmente com um único comando — sem conflitos de versão, sem "funciona na minha máquina".</p>
+        <div class="hero-meta">
+          <div class="hero-meta-item">Disciplina: <span>Desenvolvimento de Web APIs</span></div>
+          <div class="hero-meta-item">Pré-requisito: <span>M02 — UV e FastAPI</span></div>
+          <div class="hero-meta-item">Nível: <span>Iniciante</span></div>
+        </div>
+      </div>
+
+      <!-- Objectives -->
+      <div class="objectives">
+        <h3>Objetivos desta aula</h3>
+        <ul class="obj-list">
+          <li class="obj-item"><span class="obj-check done">✓</span> Compreender os conceitos básicos do Docker (image, container, volume, network)</li>
+          <li class="obj-item"><span class="obj-check done">✓</span> Escrever um docker-compose.yml com PostgreSQL e Redis</li>
+          <li class="obj-item"><span class="obj-check done">✓</span> Usar os comandos essenciais do Docker Compose (up, ps, logs, down, exec)</li>
+          <li class="obj-item"><span class="obj-check done">✓</span> Verificar a conectividade com os serviços a partir do Python</li>
+        </ul>
+      </div>
+
+      <!-- §1 Por que Docker? -->
+      <div class="content-section">
+        <h2>Por que Docker para Infraestrutura de Desenvolvimento?</h2>
+        <p>Instalar PostgreSQL e Redis diretamente na sua máquina funciona, mas traz problemas clássicos:</p>
+        <ul>
+          <li>Conflitos de versão quando múltiplos projetos precisam de versões diferentes.</li>
+          <li>Configuração diferente entre a máquina do desenvolvedor, a máquina do colega e o servidor de produção.</li>
+          <li>Esquecimento de remover serviços que ficam rodando desnecessariamente.</li>
+          <li>"Funciona na minha máquina" — o problema eterno do desenvolvimento em equipe.</li>
+        </ul>
+        <p>O <strong>Docker</strong> resolve isso ao isolar cada serviço em um container — um ambiente autocontido com tudo que o serviço precisa para rodar. Com o <strong>Docker Compose</strong>, você define todos os serviços da sua infraestrutura em um único arquivo YAML e sobe tudo com um comando.</p>
+
+        <div class="callout info">
+          <div class="callout-title">Pré-requisito</div>
+          Docker Desktop instalado. Download em <strong>docker.com/products/docker-desktop</strong>.
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" disabled>← Anterior</button>
+        <span class="step-pill">1 de 7</span>
+        <button class="nav-btn primary" onclick="goTo(1)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SEC-1: CONCEITOS DOCKER
+         ============================================================ -->
+    <div class="section" id="sec-1">
+      <div class="content-section">
+        <h2>Conceitos Básicos do Docker</h2>
+        <p>Antes de escrever o <code>docker-compose.yml</code>, vale entender brevemente os principais conceitos:</p>
+
+        <ul class="def-list">
+          <li class="def-item">
+            <span class="def-term"><em>Image</em> (Imagem)</span>
+            <span class="def-desc">Template somente-leitura que define o conteúdo de um container. Ex.: a imagem <code>postgres:18</code> contém tudo para rodar o PostgreSQL 18.</span>
+          </li>
+          <li class="def-item">
+            <span class="def-term"><em>Container</em></span>
+            <span class="def-desc">Instância em execução de uma imagem. Você pode criar vários containers a partir da mesma imagem.</span>
+          </li>
+          <li class="def-item">
+            <span class="def-term"><em>Volume</em></span>
+            <span class="def-desc">Mecanismo para persistir dados gerados pelo container fora do seu sistema de arquivos efêmero. Sem volume, os dados do banco são perdidos ao reiniciar o container.</span>
+          </li>
+          <li class="def-item">
+            <span class="def-term"><em>Network</em></span>
+            <span class="def-desc">Rede virtual que permite a comunicação entre containers. O Docker Compose cria uma rede padrão automaticamente para todos os serviços do mesmo arquivo.</span>
+          </li>
+          <li class="def-item">
+            <span class="def-term"><em>Port mapping</em></span>
+            <span class="def-desc">Mapeamento de portas (<code>HOST:CONTAINER</code>) que expõe portas do container no host. Ex.: <code>5432:5432</code> expõe a porta 5432 do container na porta 5432 da sua máquina.</span>
+          </li>
+        </ul>
+
+        <div class="callout analogy">
+          <div class="callout-title">Analogia</div>
+          Pense em uma <strong>imagem</strong> como a receita de um prato e em um <strong>container</strong> como o prato já preparado. Você pode fazer vários pratos a partir da mesma receita, mas cada um é independente — sujar um não afeta os outros.
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(0)">← Anterior</button>
+        <span class="step-pill">2 de 7</span>
+        <button class="nav-btn primary" onclick="goTo(2)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SEC-2: DOCKER-COMPOSE.YML
+         ============================================================ -->
+    <div class="section" id="sec-2">
+      <div class="content-section">
+        <h2>Criando o docker-compose.yml</h2>
+        <p>Na raiz do seu projeto, crie o arquivo <code>docker-compose.yml</code>:</p>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">YAML</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><span class="tok-prop">services</span>:
+  <span class="tok-sel">postgres</span>:
+    <span class="tok-prop">image</span>: <span class="tok-str">postgres:18</span>
+    <span class="tok-prop">container_name</span>: <span class="tok-str">api_postgres</span>
+    <span class="tok-prop">environment</span>:
+      <span class="tok-prop">POSTGRES_USER</span>: <span class="tok-str">api_user</span>
+      <span class="tok-prop">POSTGRES_PASSWORD</span>: <span class="tok-str">api_password</span>
+      <span class="tok-prop">POSTGRES_DB</span>: <span class="tok-str">api_db</span>
+    <span class="tok-prop">ports</span>:
+      - <span class="tok-str">"5432:5432"</span>
+    <span class="tok-prop">volumes</span>:
+      - <span class="tok-str">postgres_data:/var/lib/postgresql/data</span>
+    <span class="tok-prop">healthcheck</span>:
+      <span class="tok-prop">test</span>: <span class="tok-str">["CMD-SHELL", "pg_isready -U api_user -d api_db"]</span>
+      <span class="tok-prop">interval</span>: <span class="tok-str">10s</span>
+      <span class="tok-prop">timeout</span>: <span class="tok-str">5s</span>
+      <span class="tok-prop">retries</span>: <span class="tok-num">5</span>
+
+  <span class="tok-sel">redis</span>:
+    <span class="tok-prop">image</span>: <span class="tok-str">redis:latest</span>
+    <span class="tok-prop">container_name</span>: <span class="tok-str">api_redis</span>
+    <span class="tok-prop">ports</span>:
+      - <span class="tok-str">"6379:6379"</span>
+    <span class="tok-prop">volumes</span>:
+      - <span class="tok-str">redis_data:/data</span>
+    <span class="tok-prop">healthcheck</span>:
+      <span class="tok-prop">test</span>: <span class="tok-str">["CMD", "redis-cli", "ping"]</span>
+      <span class="tok-prop">interval</span>: <span class="tok-str">10s</span>
+      <span class="tok-prop">timeout</span>: <span class="tok-str">5s</span>
+      <span class="tok-prop">retries</span>: <span class="tok-num">5</span>
+
+<span class="tok-prop">volumes</span>:
+  <span class="tok-sel">postgres_data</span>:
+  <span class="tok-sel">redis_data</span>:</pre>
+        </div>
+
+        <h3>Entendendo cada seção</h3>
+
+        <p><strong><code>services:</code></strong><br>
+        Define os serviços (containers) que serão criados. Aqui temos <code>postgres</code> e <code>redis</code>.</p>
+
+        <p><strong><code>image:</code></strong><br>
+        Qual imagem Docker usar. <code>postgres:18</code> busca a imagem oficial do PostgreSQL versão 18 no Docker Hub. <code>redis:latest</code> usa a versão mais recente do Redis.</p>
+
+        <p><strong><code>container_name:</code></strong><br>
+        Nome fixo para o container, em vez de um nome gerado aleatoriamente. Facilita referenciar o container em outros comandos.</p>
+
+        <p><strong><code>environment:</code></strong><br>
+        Variáveis de ambiente passadas para o container. O PostgreSQL usa <code>POSTGRES_USER</code>, <code>POSTGRES_PASSWORD</code> e <code>POSTGRES_DB</code> para criar o usuário e banco de dados na primeira inicialização.</p>
+
+        <p><strong><code>ports:</code></strong><br>
+        Mapeamento <code>HOST:CONTAINER</code>. A porta 5432 do container (PostgreSQL padrão) é exposta na porta 5432 da sua máquina. Redis usa a porta 6379.</p>
+
+        <p><strong><code>volumes:</code></strong><br>
+        Monta um volume nomeado no caminho onde o serviço armazena dados. <code>postgres_data</code> persiste os dados do banco; <code>redis_data</code> persiste os dados do Redis. Os volumes nomeados são gerenciados pelo Docker e sobrevivem a reinicializações.</p>
+
+        <p><strong><code>healthcheck:</code></strong><br>
+        Configura uma verificação de saúde que o Docker executa periodicamente. O <code>pg_isready</code> verifica se o PostgreSQL está pronto para aceitar conexões. O <code>redis-cli ping</code> verifica o Redis. Outros serviços podem aguardar o healthcheck usando <code>depends_on</code>.</p>
+
+        <p><strong><code>volumes:</code> (nível raiz)</strong><br>
+        Declara os volumes nomeados usados pelos serviços.</p>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(1)">← Anterior</button>
+        <span class="step-pill">3 de 7</span>
+        <button class="nav-btn primary" onclick="goTo(3)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SEC-3: COMANDOS ESSENCIAIS
+         ============================================================ -->
+    <div class="section" id="sec-3">
+      <div class="content-section">
+        <h2>Comandos Essenciais do Docker Compose</h2>
+        <p>Todos os comandos devem ser executados no mesmo diretório onde está o <code>docker-compose.yml</code>.</p>
+
+        <h3>Subir os serviços</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre>docker compose up -d</pre>
+        </div>
+        <ul>
+          <li><code>up</code>: cria e inicia os containers.</li>
+          <li><code>-d</code>: modo "detached" (em segundo plano). Sem <code>-d</code>, os logs ficam no terminal e Ctrl+C para tudo.</li>
+        </ul>
+        <p><strong>Primeira execução:</strong> o Docker baixará as imagens do Docker Hub. Pode levar alguns minutos dependendo da conexão.</p>
+
+        <h3>Verificar o status dos serviços</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre>docker compose ps</pre>
+        </div>
+        <p>Saída esperada:</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Saída</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre>NAME           IMAGE          COMMAND                  SERVICE    CREATED        STATUS                    PORTS
+api_postgres   postgres:18    "docker-entrypoint.s…"   postgres   2 minutes ago  Up 2 minutes (healthy)    0.0.0.0:5432->5432/tcp
+api_redis      redis:latest   "docker-entrypoint.s…"   redis      2 minutes ago  Up 2 minutes (healthy)    0.0.0.0:6379->6379/tcp</pre>
+        </div>
+        <p><code>(healthy)</code> confirma que os healthchecks passaram.</p>
+
+        <h3>Ver logs dos serviços</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre>docker compose logs             <span class="tok-com"># logs de todos os serviços</span>
+docker compose logs postgres    <span class="tok-com"># apenas logs do PostgreSQL</span>
+docker compose logs -f redis    <span class="tok-com"># segue os logs do Redis em tempo real (como tail -f)</span></pre>
+        </div>
+
+        <h3>Parar e remover os containers</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre>docker compose down             <span class="tok-com"># para e remove containers (preserva volumes)</span>
+docker compose down -v          <span class="tok-com"># para, remove containers E volumes (apaga os dados!)</span></pre>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">Atenção</div>
+          <code>docker compose down -v</code> apaga todos os dados dos bancos de dados. Use apenas quando quiser um ambiente completamente limpo.
+        </div>
+
+        <h3>Outros comandos úteis</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre>docker compose stop             <span class="tok-com"># para os containers sem remover</span>
+docker compose start            <span class="tok-com"># reinicia containers parados</span>
+docker compose restart          <span class="tok-com"># reinicia containers em execução</span>
+docker compose exec postgres psql -U api_user -d api_db  <span class="tok-com"># acessa o psql dentro do container</span>
+docker compose exec redis redis-cli                       <span class="tok-com"># acessa o redis-cli dentro do container</span></pre>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(2)">← Anterior</button>
+        <span class="step-pill">4 de 7</span>
+        <button class="nav-btn primary" onclick="goTo(4)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SEC-4: VERIFICANDO CONECTIVIDADE
+         ============================================================ -->
+    <div class="section" id="sec-4">
+      <div class="content-section">
+        <h2>Verificando a Conectividade</h2>
+
+        <h3>Conectando ao PostgreSQL</h3>
+        <p>Para verificar que o PostgreSQL está acessível, você pode usar o <code>psql</code> via Docker (sem precisar instalar o cliente localmente):</p>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre>docker compose exec postgres psql -U api_user -d api_db</pre>
+        </div>
+
+        <p>Ou conecte via Python com <code>psycopg2</code>:</p>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre>uv add psycopg2-binary</pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><span class="tok-kw">import</span> psycopg2
+
+conn = psycopg2.connect(
+    host=<span class="tok-str">"localhost"</span>,
+    port=<span class="tok-num">5432</span>,
+    database=<span class="tok-str">"api_db"</span>,
+    user=<span class="tok-str">"api_user"</span>,
+    password=<span class="tok-str">"api_password"</span>,
+)
+<span class="tok-kw">print</span>(<span class="tok-str">"Conexão com PostgreSQL bem-sucedida!"</span>)
+conn.close()</pre>
+        </div>
+
+        <h3>Conectando ao Redis</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre>uv add redis</pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><span class="tok-kw">import</span> redis
+
+r = redis.Redis(host=<span class="tok-str">"localhost"</span>, port=<span class="tok-num">6379</span>, decode_responses=<span class="tok-kw">True</span>)
+r.set(<span class="tok-str">"teste"</span>, <span class="tok-str">"funcionando!"</span>)
+<span class="tok-kw">print</span>(r.get(<span class="tok-str">"teste"</span>))  <span class="tok-com"># "funcionando!"</span></pre>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">Dica</div>
+          Se a conexão falhar, verifique com <code>docker compose ps</code> se os containers estão com status <code>(healthy)</code>. Se ainda estiverem iniciando, aguarde alguns segundos e tente novamente.
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(3)">← Anterior</button>
+        <span class="step-pill">5 de 7</span>
+        <button class="nav-btn primary" onclick="goTo(5)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SEC-5: BOAS PRÁTICAS
+         ============================================================ -->
+    <div class="section" id="sec-5">
+      <div class="content-section">
+        <h2>String de Conexão e Boas Práticas</h2>
+
+        <h3>String de Conexão para SQLModel / SQLAlchemy</h3>
+        <p>Quando formos usar o SQLModel (M05), precisaremos da string de conexão ao PostgreSQL. Com a configuração do <code>docker-compose.yml</code> acima, ela fica:</p>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Texto</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre>postgresql://api_user:api_password@localhost:5432/api_db</pre>
+        </div>
+
+        <p>Para produção, <strong>nunca coloque credenciais diretamente no código</strong>. Use variáveis de ambiente (via <code>.env</code> + <code>python-dotenv</code> ou <code>pydantic-settings</code>). Veremos isso na prática no M05.</p>
+
+        <h3>Boas Práticas</h3>
+
+        <div class="best-practice">
+          <span class="bp-icon">❌</span>
+          <div><strong>Nunca comite o docker-compose.yml com senhas reais</strong> em projetos públicos. Use variáveis de ambiente ou um arquivo <code>.env</code> (e adicione <code>.env</code> ao <code>.gitignore</code>).</div>
+        </div>
+
+        <div class="best-practice">
+          <span class="bp-icon">✅</span>
+          <div><strong>Sempre declare volumes</strong> para serviços que persistem dados — senão você perde os dados ao reiniciar o container.</div>
+        </div>
+
+        <div class="best-practice">
+          <span class="bp-icon">✅</span>
+          <div><strong>Use healthchecks</strong> para garantir que os serviços estão prontos antes de a aplicação tentar se conectar.</div>
+        </div>
+
+        <div class="best-practice">
+          <span class="bp-icon">✅</span>
+          <div><strong>Use <code>docker compose down</code> (sem <code>-v</code>) no dia a dia</strong> para preservar os dados entre sessões de trabalho.</div>
+        </div>
+
+        <div class="best-practice">
+          <span class="bp-icon">⚡</span>
+          <div><strong>Fixe versões de imagens</strong> como <code>postgres:18</code> em vez de <code>postgres:latest</code> para evitar atualizações inesperadas que possam quebrar o ambiente.</div>
+        </div>
+
+        <div class="best-practice">
+          <span class="bp-icon">👥</span>
+          <div><strong>Versione o <code>docker-compose.yml</code> no repositório</strong> (sem segredos) para que todos os membros da equipe compartilhem exatamente a mesma infraestrutura local.</div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(4)">← Anterior</button>
+        <span class="step-pill">6 de 7</span>
+        <button class="nav-btn primary" onclick="goTo(6)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SEC-6: RESUMO
+         ============================================================ -->
+    <div class="section" id="sec-6">
+      <div class="content-section">
+        <h2>Resumo da Aula 4</h2>
+
+        <div class="summary-card">
+          <h3>O que aprendemos hoje</h3>
+          <ul class="summary-list">
+            <li>Docker isola serviços em containers, eliminando conflitos de versão e o problema "funciona na minha máquina".</li>
+            <li>O <strong>docker-compose.yml</strong> define toda a infraestrutura local em um único arquivo declarativo.</li>
+            <li><strong><code>docker compose up -d</code></strong> sobe todos os serviços em segundo plano; <strong><code>docker compose down</code></strong> os para.</li>
+            <li><strong><code>docker compose ps</code></strong> e <strong><code>docker compose logs</code></strong> ajudam a monitorar o estado dos containers.</li>
+            <li>Volumes nomeados garantem que os dados do banco sobrevivem a reinicializações de containers.</li>
+            <li>A string de conexão ao PostgreSQL com a configuração do módulo é <code>postgresql://api_user:api_password@localhost:5432/api_db</code>.</li>
+          </ul>
+        </div>
+
+        <div class="pill-separator"><span>Próxima aula</span></div>
+
+        <div class="callout info">
+          <div class="callout-title">Aula 5 — Persistência de Dados com SQLModel e PostgreSQL</div>
+          Use o banco que acabou de subir: conecte o FastAPI ao PostgreSQL com SQLModel e implemente operações CRUD completas.
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">Tarefa para casa</div>
+          Execute <code>docker compose up -d</code> na sua máquina, verifique o status com <code>docker compose ps</code> e conecte-se ao PostgreSQL via <code>docker compose exec postgres psql -U api_user -d api_db</code>. Digite <code>\l</code> para listar os bancos e <code>\q</code> para sair.
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="goTo(5)">← Anterior</button>
+        <span class="step-pill">7 de 7</span>
+        <button class="nav-btn primary" onclick="goTo(0)" style="background:var(--purple);border-color:var(--purple);">↺ Recomeçar</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   NAVEGAÇÃO
+   ============================================================ */
+const sections = document.querySelectorAll('.section');
+const navItems = document.querySelectorAll('.nav-item');
+const pfill    = document.getElementById('pfill');
+const pct      = document.getElementById('pct');
+let current    = 0;
+const visited  = new Set([0]);
+
+function goTo(idx) {
+  sections[current].classList.remove('active');
+  navItems[current].classList.remove('active');
+  current = idx;
+  sections[current].classList.add('active');
+  navItems[current].classList.add('active');
+  visited.add(idx);
+  updateProgress();
+  window.scrollTo({ top: 0 });
+}
+
+function updateProgress() {
+  const p = Math.round((visited.size / sections.length) * 100);
+  pfill.style.width = p + '%';
+  pct.textContent   = p + '%';
+}
+
+updateProgress();
+
+/* ============================================================
+   COPIAR CÓDIGO
+   ============================================================ */
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copiado!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copiar';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>
