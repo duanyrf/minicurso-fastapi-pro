@@ -118,3 +118,133 @@ def parse_module(text: str) -> Module:
         ))
 
     return module
+
+
+# ---------------------------------------------------------------------------
+# Renderer de Markdown → HTML
+# ---------------------------------------------------------------------------
+
+import html as _html_mod
+
+
+def _escape(text: str) -> str:
+    return _html_mod.escape(text)
+
+
+def _inline(text: str) -> str:
+    """Converte formatação inline: **bold**, `code`, *italic*."""
+    # Bold
+    text = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', text)
+    # Italic
+    text = re.sub(r'\*(.+?)\*', r'<em>\1</em>', text)
+    # Inline code
+    text = re.sub(r'`([^`]+)`', r'<code>\1</code>', text)
+    return text
+
+
+def _render_code_block(lang: str, code: str) -> str:
+    lang_label = lang.upper() if lang else "CÓDIGO"
+    escaped = _escape(code.rstrip())
+    return (
+        f'<div class="code-block">'
+        f'<div class="code-header">'
+        f'<span class="code-lang">{lang_label}</span>'
+        f'</div>'
+        f'<pre>{escaped}</pre>'
+        f'</div>'
+    )
+
+
+def _render_table(lines: list[str]) -> str:
+    """Converte linhas de tabela Markdown em HTML."""
+    rows = []
+    for line in lines:
+        if re.match(r'^\|[-| :]+\|$', line.strip()):
+            continue  # separador
+        cells = [c.strip() for c in line.strip().strip('|').split('|')]
+        rows.append(cells)
+
+    if not rows:
+        return ""
+
+    thead_cells = "".join(f"<th>{_inline(_escape(c))}</th>" for c in rows[0])
+    tbody_rows = ""
+    for row in rows[1:]:
+        cells = "".join(f"<td>{_inline(_escape(c))}</td>" for c in row)
+        tbody_rows += f"<tr>{cells}</tr>"
+
+    return (
+        f'<table class="prop-table">'
+        f'<thead><tr>{thead_cells}</tr></thead>'
+        f'<tbody>{tbody_rows}</tbody>'
+        f'</table>'
+    )
+
+
+def md_to_html(text: str) -> str:
+    """Converte subset de Markdown para HTML usando os componentes do style guide."""
+    if not text.strip():
+        return ""
+
+    lines = text.split('\n')
+    output: list[str] = []
+    i = 0
+
+    while i < len(lines):
+        line = lines[i]
+
+        # Bloco de código fenced
+        fence_m = re.match(r'^```(\w*)', line)
+        if fence_m:
+            lang = fence_m.group(1)
+            code_lines: list[str] = []
+            i += 1
+            while i < len(lines) and not lines[i].startswith('```'):
+                code_lines.append(lines[i])
+                i += 1
+            output.append(_render_code_block(lang, '\n'.join(code_lines)))
+            i += 1
+            continue
+
+        # Tabela Markdown
+        if line.startswith('|') and i + 1 < len(lines) and re.match(r'^\|[-| :]+\|', lines[i + 1]):
+            table_lines = []
+            while i < len(lines) and lines[i].startswith('|'):
+                table_lines.append(lines[i])
+                i += 1
+            output.append(_render_table(table_lines))
+            continue
+
+        # Blockquote → callout info
+        if line.startswith('> '):
+            content = _inline(_escape(line[2:]))
+            output.append(f'<div class="callout info">{content}</div>')
+            i += 1
+            continue
+
+        # Lista não-ordenada
+        if line.startswith('- ') or line.startswith('* '):
+            items: list[str] = []
+            while i < len(lines) and (lines[i].startswith('- ') or lines[i].startswith('* ')):
+                items.append(_inline(_escape(lines[i][2:])))
+                i += 1
+            li_html = "".join(f"<li>{item}</li>" for item in items)
+            output.append(f'<ul class="slide-list">{li_html}</ul>')
+            continue
+
+        # Título H3
+        if line.startswith('### '):
+            output.append(f'<h3>{_inline(_escape(line[4:]))}</h3>')
+            i += 1
+            continue
+
+        # Linha em branco
+        if not line.strip():
+            i += 1
+            continue
+
+        # Parágrafo genérico
+        output.append(f'<p>{_inline(_escape(line))}</p>')
+        i += 1
+
+    return '\n'.join(output)
