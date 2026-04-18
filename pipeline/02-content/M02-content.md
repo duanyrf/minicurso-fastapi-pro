@@ -35,6 +35,8 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
+> **Dica:** Se você não está familiarizado com o terminal, consulte o [guia de introdução ao terminal para Windows](https://learn.microsoft.com/pt-br/windows/terminal/) antes de prosseguir.
+
 Após a instalação, feche e reabra o terminal, e verifique:
 
 ```bash

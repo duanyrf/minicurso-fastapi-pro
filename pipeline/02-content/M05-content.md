@@ -287,7 +287,7 @@ def deletar_produto(
 O `select` do SQLModel suporta cláusulas `where` para filtrar resultados:
 
 ```python
-@app.get("/produtos/buscar", response_model=list[ProdutoResponse])
+@app.get("/produtos", response_model=list[ProdutoResponse])
 def buscar_produtos(
     nome: str | None = None,
     ativo: bool | None = None,
@@ -331,3 +331,13 @@ minha-api/
 - `SQLModel.metadata.create_all(engine)` cria automaticamente as tabelas no banco.
 - As operações CRUD seguem o padrão: `session.add()` + `session.commit()` + `session.refresh()` para escrita; `session.get()` e `session.exec(select(...))` para leitura.
 - `model_dump(exclude_unset=True)` é essencial para atualizações parciais com PATCH.
+
+---
+
+## Próximos Passos: Migrations com Alembic
+
+O `create_all` funciona bem para desenvolvimento, mas não gerencia mudanças de schema em produção — ele não remove colunas, não renomeia tabelas e não reverte alterações. Para projetos reais, use o **Alembic**, a ferramenta oficial de migrations do SQLAlchemy (e, por extensão, do SQLModel).
+
+- **Documentação oficial:** https://alembic.sqlalchemy.org/
+- **Integração com SQLModel:** O Alembic funciona com SQLModel porque SQLModel é baseado em SQLAlchemy. Basta configurar o `env.py` para importar seus modelos SQLModel.
+- **Fluxo típico:** `alembic revision --autogenerate -m "add produto table"` → `alembic upgrade head`.
