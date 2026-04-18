@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M04 — Infraestrutura Local com Docker Compose</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg:      #0f0f10;
+  --bg2:     #17171a;
+  --bg3:     #1e1e22;
+  --bg4:     #26262c;
+  --border:  #2e2e35;
+  --border2: #3d3d47;
+  --text:    #e8e8ec;
+  --text2:   #9898a8;
+  --text3:   #5a5a6e;
+  --accent:  #6ee7b7;
+  --accent2: #34d399;
+  --accent3: #059669;
+  --blue:    #60a5fa;
+  --blue2:   #3b82f6;
+  --orange:  #fb923c;
+  --pink:    #f472b6;
+  --yellow:  #fbbf24;
+  --purple:  #a78bfa;
+  --red:     #f87171;
+  --radius:    10px;
+  --radius-sm:  6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ── Deck ─────────────────────────────────────── */
+.deck {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  padding: 3.5rem 5rem 5rem;
+  overflow: hidden;
+}
+
+.slide.active { display: flex; }
+
+/* ── Cover slide ──────────────────────────────── */
+.slide.cover {
+  justify-content: center;
+  background: radial-gradient(ellipse at 20% 50%, rgba(110,231,183,.06) 0%, transparent 60%);
+}
+
+.cover-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(110,231,183,.08);
+  border: 1px solid rgba(110,231,183,.2);
+  color: var(--accent);
+  font-size: 12px;
+  padding: 4px 14px;
+  border-radius: 99px;
+  margin-bottom: 2rem;
+  width: fit-content;
+  letter-spacing: .04em;
+}
+
+.slide.cover h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(32px, 4.5vw, 58px);
+  font-weight: 300;
+  line-height: 1.15;
+  color: var(--text);
+  margin-bottom: 1.25rem;
+  max-width: 820px;
+}
+
+.slide.cover h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.cover-subtitle {
+  font-size: clamp(15px, 1.8vw, 20px);
+  color: var(--text2);
+  max-width: 600px;
+  line-height: 1.55;
+}
+
+.cover-meta {
+  display: flex;
+  gap: 2rem;
+  margin-top: 2.5rem;
+}
+
+.cover-meta-item {
+  font-size: 13px;
+  color: var(--text3);
+}
+
+.cover-meta-item span {
+  color: var(--text2);
+  font-weight: 500;
+}
+
+/* ── Content slides ───────────────────────────── */
+.slide-tag {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1.25rem;
+}
+
+.slide h2 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(22px, 2.8vw, 34px);
+  font-weight: 300;
+  color: var(--text);
+  margin-bottom: 1.5rem;
+  padding-bottom: .75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.slide h3 {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+  margin: 1rem 0 .5rem;
+}
+
+.slide p {
+  font-size: 15px;
+  color: var(--text2);
+  margin-bottom: .75rem;
+  line-height: 1.7;
+}
+
+.slide strong { color: var(--text); font-weight: 500; }
+
+.slide-content {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+/* ── Lists ────────────────────────────────────── */
+.slide-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.slide-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: clamp(14px, 1.5vw, 17px);
+  color: var(--text2);
+  line-height: 1.55;
+}
+
+.slide-list li::before {
+  content: '→';
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: 14px;
+}
+
+/* ── Code ─────────────────────────────────────── */
+.code-block {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin: .5rem 0;
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  padding: .45rem 1rem;
+  background: var(--bg4);
+  border-bottom: 1px solid var(--border);
+}
+
+.code-lang {
+  font-size: 10px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+pre {
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  font-family: 'DM Mono', monospace;
+  font-size: clamp(11px, 1.1vw, 13.5px);
+  line-height: 1.65;
+  color: var(--text);
+}
+
+code {
+  font-family: 'DM Mono', monospace;
+  font-size: .85em;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--accent);
+}
+
+/* ── Tables ───────────────────────────────────── */
+.prop-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(13px, 1.3vw, 15px);
+}
+
+.prop-table th {
+  text-align: left;
+  padding: 8px 14px;
+  background: var(--bg4);
+  border-bottom: 1px solid var(--border);
+  color: var(--text3);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-weight: 500;
+}
+
+.prop-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text2);
+  vertical-align: top;
+}
+
+.prop-table tr:last-child td { border-bottom: none; }
+.prop-table tr:nth-child(even) td { background: var(--bg3); }
+
+/* ── Callouts ─────────────────────────────────── */
+.callout {
+  border-radius: var(--radius-sm);
+  padding: .85rem 1.15rem;
+  margin: .5rem 0;
+  font-size: clamp(13px, 1.3vw, 15px);
+  line-height: 1.6;
+  border-left: 3px solid var(--blue2);
+  background: rgba(96,165,250,.07);
+  color: #93c5fd;
+}
+
+/* ── Controls (rodapé) ────────────────────────── */
+.controls {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 2rem;
+  gap: 1.25rem;
+  z-index: 100;
+}
+
+.slide-counter {
+  font-size: 12px;
+  color: var(--text3);
+  font-variant-numeric: tabular-nums;
+  min-width: 55px;
+}
+
+.progress-track {
+  flex: 1;
+  height: 3px;
+  background: var(--bg4);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent3), var(--accent));
+  border-radius: 99px;
+  transition: width .35s ease;
+  width: 0%;
+}
+
+.keys-hint {
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: .04em;
+}
+
+.notes-indicator {
+  font-size: 11px;
+  color: var(--text3);
+  cursor: pointer;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  transition: all .15s;
+  user-select: none;
+}
+
+.notes-indicator:hover,
+.notes-indicator.active {
+  color: var(--accent);
+  border-color: var(--accent3);
+}
+
+/* ── Notes panel ──────────────────────────────── */
+.notes-panel {
+  position: fixed;
+  top: 0;
+  right: -360px;
+  width: 360px;
+  bottom: 44px;
+  background: var(--bg2);
+  border-left: 1px solid var(--border);
+  z-index: 200;
+  transition: right .3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.notes-panel.open { right: 0; }
+
+.notes-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text3);
+}
+
+.notes-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem;
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+/* ── Scrollbar ────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 99px; }
+
+/* ── Print / PDF ──────────────────────────────── */
+@media print {
+  body { overflow: visible; height: auto; }
+  .deck { position: static; overflow: visible; }
+  .slide {
+    display: block !important;
+    position: relative !important;
+    height: 720px;
+    width: 1280px;
+    page-break-after: always;
+    overflow: hidden;
+    padding: 3.5rem 5rem 4.5rem;
+  }
+  .slide:last-child { page-break-after: avoid; }
+  .controls, .notes-panel { display: none !important; }
+}
+
+</style>
+</head>
+<body>
+<div class="deck">
+<div class="slide cover active" id="slide-0"><div class="cover-tag">● M04 · 20 minutos</div><h1>Infraestrutura Local com Docker Compose</h1><p class="cover-subtitle">PostgreSQL e Redis sem instalar nada na sua máquina</p><div class="cover-meta"><div class="cover-meta-item">Módulo: <span>M04</span></div><div class="cover-meta-item">Total: <span>9 slides</span></div></div></div>
+<div class="slide" id="slide-1"><div class="slide-tag">M04 · 20 minutos</div><h2>Por que usar Docker para desenvolvimento?</h2><div class="slide-content"><p><strong>Conteúdo visual — coluna &quot;Sem Docker&quot;:</strong></p>
+<ul class="slide-list"><li>Instala PostgreSQL diretamente</li><li>Versão diferente entre devs</li><li>&quot;Funciona na minha máquina&quot;</li><li>Difícil resetar para estado limpo</li><li>Conflitos entre projetos</li></ul>
+<p><strong>Coluna &quot;Com Docker&quot;:</strong></p>
+<ul class="slide-list"><li>Container isolado por projeto</li><li>Versão definida no arquivo YAML</li><li>Mesmo ambiente para todos</li><li><code>down -v</code> para resetar tudo</li><li>Zero conflitos</li></ul></div></div>
+<div class="slide" id="slide-2"><div class="slide-tag">M04 · 20 minutos</div><h2>Vocabulário Docker essencial</h2><div class="slide-content"><p><strong>Conteúdo visual — 5 cartões:</strong></p>
+<p><strong>Image (Imagem)</strong></p>
+<p>Template somente-leitura. Ex.: <code>postgres:18</code></p>
+<p><strong>Container</strong></p>
+<p>Instância em execução de uma imagem</p>
+<p><strong>Volume</strong></p>
+<p>Armazenamento persistente fora do container</p>
+<p><strong>Port Mapping</strong></p>
+<p><code>5432:5432</code> → porta do host:porta do container</p>
+<p><strong>Network</strong></p>
+<p>Rede virtual entre containers (criada automaticamente pelo Compose)</p></div></div>
+<div class="slide" id="slide-3"><div class="slide-tag">M04 · 20 minutos</div><h2>Definindo os serviços</h2><div class="slide-content"><div class="code-block"><div class="code-header"><span class="code-lang">YAML</span></div><pre>services:
+  postgres:
+    image: postgres:18
+    container_name: api_postgres
+    environment:
+      POSTGRES_USER: api_user
+      POSTGRES_PASSWORD: api_password
+      POSTGRES_DB: api_db
+    ports:
+      - &quot;5432:5432&quot;
+    volumes:
+      - postgres_data:/var/lib/postgresql/data</pre></div></div></div>
+<div class="slide" id="slide-4"><div class="slide-tag">M04 · 20 minutos</div><h2>Redis e volumes</h2><div class="slide-content"><div class="code-block"><div class="code-header"><span class="code-lang">YAML</span></div><pre>  redis:
+    image: redis:latest
+    container_name: api_redis
+    ports:
+      - &quot;6379:6379&quot;
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;redis-cli&quot;, &quot;ping&quot;]
+      interval: 10s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_data:</pre></div>
+<div class="callout info">Seção <code>volumes:</code> raiz declara volumes nomeados gerenciados pelo Docker</div></div></div>
+<div class="slide" id="slide-5"><div class="slide-tag">M04 · 20 minutos</div><h2>Controlando os serviços</h2><div class="slide-content"><table class="prop-table"><thead><tr><th>Comando</th><th>O que faz</th></tr></thead><tbody><tr><td><code>docker compose up -d</code></td><td>Inicia os containers em background</td></tr><tr><td><code>docker compose ps</code></td><td>Lista o status dos containers</td></tr><tr><td><code>docker compose logs -f postgres</code></td><td>Segue os logs do PostgreSQL</td></tr><tr><td><code>docker compose stop</code></td><td>Para sem remover containers</td></tr><tr><td><code>docker compose down</code></td><td>Para e remove containers (preserva volumes)</td></tr><tr><td><code>docker compose down -v</code></td><td>Para, remove containers E volumes ⚠️</td></tr></tbody></table>
+<p><strong>Aviso em destaque:</strong></p>
+<div class="callout info"><code>down -v</code> apaga todos os dados do banco!</div></div></div>
+<div class="slide" id="slide-6"><div class="slide-tag">M04 · 20 minutos</div><h2>Confirmando que tudo funciona</h2><div class="slide-content"><p><strong>PostgreSQL via psql (no container):</strong></p>
+<div class="code-block"><div class="code-header"><span class="code-lang">BASH</span></div><pre>docker compose exec postgres psql \
+  -U api_user -d api_db</pre></div>
+<p><strong>PostgreSQL via Python:</strong></p>
+<div class="code-block"><div class="code-header"><span class="code-lang">PYTHON</span></div><pre>import psycopg2
+conn = psycopg2.connect(
+    host=&quot;localhost&quot;, port=5432,
+    database=&quot;api_db&quot;,
+    user=&quot;api_user&quot;, password=&quot;api_password&quot;
+)</pre></div>
+<p><strong>String de conexão para SQLModel (M05):</strong></p>
+<div class="code-block"><div class="code-header"><span class="code-lang">CÓDIGO</span></div><pre>postgresql://api_user:api_password@localhost:5432/api_db</pre></div></div></div>
+<div class="slide" id="slide-7"><div class="slide-tag">M04 · 20 minutos</div><h2>Credenciais fora do código</h2><div class="slide-content"><p><strong>Arquivo <code>.env</code>:</strong></p>
+<div class="code-block"><div class="code-header"><span class="code-lang">CÓDIGO</span></div><pre>POSTGRES_USER=api_user
+POSTGRES_PASSWORD=api_password
+POSTGRES_DB=api_db</pre></div>
+<p><strong><code>docker-compose.yml</code>:</strong></p>
+<div class="code-block"><div class="code-header"><span class="code-lang">YAML</span></div><pre>environment:
+  POSTGRES_USER: ${POSTGRES_USER}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}</pre></div>
+<p><strong><code>.gitignore</code>:</strong></p>
+<div class="code-block"><div class="code-header"><span class="code-lang">CÓDIGO</span></div><pre>.env</pre></div>
+<div class="callout info">Nunca comite senhas no repositório — nem em projetos privados</div></div></div>
+<div class="slide" id="slide-8"><div class="slide-tag">M04 · 20 minutos</div><h2>Resumo do módulo</h2><div class="slide-content"><ul class="slide-list"><li>Docker isola serviços em containers — zero conflitos de versão</li><li><code>docker-compose.yml</code> define toda a infraestrutura em um arquivo declarativo</li><li><code>up -d</code> sobe; <code>down</code> para; <code>ps</code> lista; <code>logs</code> acompanha</li><li>Volumes nomeados garantem persistência além do ciclo de vida dos containers</li><li>String de conexão: <code>postgresql://api_user:api_password@localhost:5432/api_db</code></li></ul>
+<p><strong>Próximo módulo:</strong></p>
+<div class="callout info">M05: Persistência com SQLModel — vamos usar esse banco que acabamos de subir!</div></div></div>
+</div>
+<div class="controls">
+  <span class="slide-counter">1 / 9</span>
+  <div class="progress-track"><div class="progress-fill"></div></div>
+  <span class="keys-hint">← → N F</span>
+  <span class="notes-indicator" onclick="toggleNotes()">📝 Notas</span>
+</div>
+<div class="notes-panel">
+  <div class="notes-header">Notas do Instrutor</div>
+  <div class="notes-body"></div>
+</div>
+<script>
+
+const slides = document.querySelectorAll('.slide');
+const notes = ["\"Quem aqui já passou pela experiência clássica: instala o PostgreSQL, funciona no seu computador, mas no computador do colega dá erro porque a versão é diferente? Docker resolve exatamente isso. Neste módulo, vamos subir nosso banco de dados e o Redis em containers — isolados, reproduzíveis, descartáveis.\"\n\n---", "\"Docker não é só para produção. Para desenvolvimento, ele é uma ferramenta incrível: você define exatamente qual versão do PostgreSQL quer, com quais configurações, e qualquer pessoa com Docker consegue reproduzir o mesmo ambiente. Projetos diferentes podem usar versões diferentes do banco sem conflito.\"\n\n---", "\"A imagem é como uma receita — o container é o prato preparado. O volume é onde guardamos os dados para sobreviverem além do ciclo de vida do container. Sem volume, apagou o container, apagou os dados. Com volume, os dados persistem.\"\n\n---", "\"Cada bloco em `services` é um container. `image` define qual imagem usar — buscada automaticamente no Docker Hub. `environment` passa variáveis de ambiente ao container — o PostgreSQL usa essas para criar o usuário e banco na primeira inicialização. `ports` expõe a porta do container na sua máquina.\"\n\n---", "\"O `healthcheck` configura uma verificação de saúde periódica. O Docker executa `redis-cli ping` de 10 em 10 segundos — se passar 5 vezes seguidas, o status muda para `(healthy)`. Outros serviços podem aguardar pelo healthcheck antes de iniciar, evitando erros de conexão prematura.\"\n\n---", "\"O `-d` no `up` é 'detached mode' — roda em segundo plano sem travar o terminal. Sem `-d`, o terminal fica preso nos logs. O `stop` para os containers mas os mantém — dados preservados. O `down` remove os containers, mas os volumes continuam — dados preservados. O `down -v` é o reset total — use com cuidado.\"\n\n---", "\"Não precisa instalar o cliente psql na sua máquina — use o `docker compose exec` para executar comandos dentro do container. Para o Python, instalamos o `psycopg2-binary` como driver. E a string de conexão que vamos usar no SQLModel no próximo módulo é exatamente essa.\"\n\n---", "\"Para o curso, podemos usar credenciais hardcoded no `docker-compose.yml` — é um ambiente local de aprendizado. Mas em projetos reais, sempre use variáveis de ambiente via `.env`, e sempre adicione `.env` ao `.gitignore`. O Docker Compose lê automaticamente o `.env` na mesma pasta.\"\n\n---", "\"Agora temos nossa infraestrutura rodando. No próximo módulo, vamos conectar nossa API FastAPI a esse PostgreSQL usando o SQLModel como ORM. Subam os containers com `docker compose up -d` e verifiquem com `docker compose ps` que os dois estão `(healthy)` antes de continuar.\"\n\n*[Pausa para a turma executar os comandos — ~2 minutos]*"];
+let cur = 0;
+const visited = new Set([0]);
+
+function goTo(n) {
+  slides[cur].classList.remove('active');
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slides[cur].classList.add('active');
+  visited.add(cur);
+  updateUI();
+  window.scrollTo(0, 0);
+}
+
+function updateUI() {
+  document.querySelector('.slide-counter').textContent = (cur + 1) + ' / ' + slides.length;
+  const pct = slides.length > 1 ? (cur / (slides.length - 1)) * 100 : 100;
+  document.querySelector('.progress-fill').style.width = pct + '%';
+  document.querySelector('.notes-body').textContent = notes[cur] || '';
+}
+
+function toggleNotes() {
+  const panel = document.querySelector('.notes-panel');
+  const btn   = document.querySelector('.notes-indicator');
+  panel.classList.toggle('open');
+  btn.classList.toggle('active');
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen();
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+document.addEventListener('keydown', e => {
+  const tag = e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight' || e.key === ' ')  { e.preventDefault(); goTo(cur + 1); }
+  if (e.key === 'ArrowLeft')                     { e.preventDefault(); goTo(cur - 1); }
+  if (e.key === 'n' || e.key === 'N')            toggleNotes();
+  if (e.key === 'f' || e.key === 'F')            toggleFullscreen();
+  if (e.key === 'Home')                          { e.preventDefault(); goTo(0); }
+  if (e.key === 'End')                           { e.preventDefault(); goTo(slides.length - 1); }
+});
+
+updateUI();
+
+</script>
+</body>
+</html>

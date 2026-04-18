@@ -824,3 +824,43 @@ def generate_pdfs(html_files: list[Path]) -> list[Path]:
         browser.close()
 
     return pdf_files
+
+
+# ---------------------------------------------------------------------------
+# Orquestrador principal
+# ---------------------------------------------------------------------------
+
+def main() -> None:
+    slides_dir = Path('pipeline/05-slides')
+    output_dir = slides_dir / 'presentations'
+    output_dir.mkdir(exist_ok=True)
+
+    md_files = sorted(slides_dir.glob('M*-slides.md'))
+    if not md_files:
+        print(f"Nenhum arquivo .md encontrado em {slides_dir}")
+        sys.exit(1)
+
+    print(f"Encontrados {len(md_files)} módulos\n")
+
+    # 1. Gerar HTMLs
+    html_files: list[Path] = []
+    for md_file in md_files:
+        print(f"Processando {md_file.name}...")
+        text = md_file.read_text(encoding='utf-8')
+        module = parse_module(text)
+        html = render_html(module)
+
+        html_file = output_dir / md_file.name.replace('.md', '.html')
+        html_file.write_text(html, encoding='utf-8')
+        html_files.append(html_file)
+        print(f"  HTML: {html_file.name} ({len(module.slides)} slides)")
+
+    # 2. Gerar PDFs
+    print(f"\nGerando PDFs com Playwright...")
+    pdf_files = generate_pdfs(html_files)
+
+    print(f"\nConcluido: {len(html_files)} HTMLs e {len(pdf_files)} PDFs em {output_dir}")
+
+
+if __name__ == '__main__':
+    main()

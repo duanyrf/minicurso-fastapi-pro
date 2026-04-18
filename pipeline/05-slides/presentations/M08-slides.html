@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M08 — Documentação Interativa com Scalar UI</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg:      #0f0f10;
+  --bg2:     #17171a;
+  --bg3:     #1e1e22;
+  --bg4:     #26262c;
+  --border:  #2e2e35;
+  --border2: #3d3d47;
+  --text:    #e8e8ec;
+  --text2:   #9898a8;
+  --text3:   #5a5a6e;
+  --accent:  #6ee7b7;
+  --accent2: #34d399;
+  --accent3: #059669;
+  --blue:    #60a5fa;
+  --blue2:   #3b82f6;
+  --orange:  #fb923c;
+  --pink:    #f472b6;
+  --yellow:  #fbbf24;
+  --purple:  #a78bfa;
+  --red:     #f87171;
+  --radius:    10px;
+  --radius-sm:  6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ── Deck ─────────────────────────────────────── */
+.deck {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  padding: 3.5rem 5rem 5rem;
+  overflow: hidden;
+}
+
+.slide.active { display: flex; }
+
+/* ── Cover slide ──────────────────────────────── */
+.slide.cover {
+  justify-content: center;
+  background: radial-gradient(ellipse at 20% 50%, rgba(110,231,183,.06) 0%, transparent 60%);
+}
+
+.cover-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(110,231,183,.08);
+  border: 1px solid rgba(110,231,183,.2);
+  color: var(--accent);
+  font-size: 12px;
+  padding: 4px 14px;
+  border-radius: 99px;
+  margin-bottom: 2rem;
+  width: fit-content;
+  letter-spacing: .04em;
+}
+
+.slide.cover h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(32px, 4.5vw, 58px);
+  font-weight: 300;
+  line-height: 1.15;
+  color: var(--text);
+  margin-bottom: 1.25rem;
+  max-width: 820px;
+}
+
+.slide.cover h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.cover-subtitle {
+  font-size: clamp(15px, 1.8vw, 20px);
+  color: var(--text2);
+  max-width: 600px;
+  line-height: 1.55;
+}
+
+.cover-meta {
+  display: flex;
+  gap: 2rem;
+  margin-top: 2.5rem;
+}
+
+.cover-meta-item {
+  font-size: 13px;
+  color: var(--text3);
+}
+
+.cover-meta-item span {
+  color: var(--text2);
+  font-weight: 500;
+}
+
+/* ── Content slides ───────────────────────────── */
+.slide-tag {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1.25rem;
+}
+
+.slide h2 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(22px, 2.8vw, 34px);
+  font-weight: 300;
+  color: var(--text);
+  margin-bottom: 1.5rem;
+  padding-bottom: .75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.slide h3 {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+  margin: 1rem 0 .5rem;
+}
+
+.slide p {
+  font-size: 15px;
+  color: var(--text2);
+  margin-bottom: .75rem;
+  line-height: 1.7;
+}
+
+.slide strong { color: var(--text); font-weight: 500; }
+
+.slide-content {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+/* ── Lists ────────────────────────────────────── */
+.slide-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.slide-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: clamp(14px, 1.5vw, 17px);
+  color: var(--text2);
+  line-height: 1.55;
+}
+
+.slide-list li::before {
+  content: '→';
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: 14px;
+}
+
+/* ── Code ─────────────────────────────────────── */
+.code-block {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin: .5rem 0;
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  padding: .45rem 1rem;
+  background: var(--bg4);
+  border-bottom: 1px solid var(--border);
+}
+
+.code-lang {
+  font-size: 10px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+pre {
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  font-family: 'DM Mono', monospace;
+  font-size: clamp(11px, 1.1vw, 13.5px);
+  line-height: 1.65;
+  color: var(--text);
+}
+
+code {
+  font-family: 'DM Mono', monospace;
+  font-size: .85em;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--accent);
+}
+
+/* ── Tables ───────────────────────────────────── */
+.prop-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(13px, 1.3vw, 15px);
+}
+
+.prop-table th {
+  text-align: left;
+  padding: 8px 14px;
+  background: var(--bg4);
+  border-bottom: 1px solid var(--border);
+  color: var(--text3);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-weight: 500;
+}
+
+.prop-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text2);
+  vertical-align: top;
+}
+
+.prop-table tr:last-child td { border-bottom: none; }
+.prop-table tr:nth-child(even) td { background: var(--bg3); }
+
+/* ── Callouts ─────────────────────────────────── */
+.callout {
+  border-radius: var(--radius-sm);
+  padding: .85rem 1.15rem;
+  margin: .5rem 0;
+  font-size: clamp(13px, 1.3vw, 15px);
+  line-height: 1.6;
+  border-left: 3px solid var(--blue2);
+  background: rgba(96,165,250,.07);
+  color: #93c5fd;
+}
+
+/* ── Controls (rodapé) ────────────────────────── */
+.controls {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 2rem;
+  gap: 1.25rem;
+  z-index: 100;
+}
+
+.slide-counter {
+  font-size: 12px;
+  color: var(--text3);
+  font-variant-numeric: tabular-nums;
+  min-width: 55px;
+}
+
+.progress-track {
+  flex: 1;
+  height: 3px;
+  background: var(--bg4);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent3), var(--accent));
+  border-radius: 99px;
+  transition: width .35s ease;
+  width: 0%;
+}
+
+.keys-hint {
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: .04em;
+}
+
+.notes-indicator {
+  font-size: 11px;
+  color: var(--text3);
+  cursor: pointer;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  transition: all .15s;
+  user-select: none;
+}
+
+.notes-indicator:hover,
+.notes-indicator.active {
+  color: var(--accent);
+  border-color: var(--accent3);
+}
+
+/* ── Notes panel ──────────────────────────────── */
+.notes-panel {
+  position: fixed;
+  top: 0;
+  right: -360px;
+  width: 360px;
+  bottom: 44px;
+  background: var(--bg2);
+  border-left: 1px solid var(--border);
+  z-index: 200;
+  transition: right .3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.notes-panel.open { right: 0; }
+
+.notes-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text3);
+}
+
+.notes-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem;
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+/* ── Scrollbar ────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 99px; }
+
+/* ── Print / PDF ──────────────────────────────── */
+@media print {
+  body { overflow: visible; height: auto; }
+  .deck { position: static; overflow: visible; }
+  .slide {
+    display: block !important;
+    position: relative !important;
+    height: 720px;
+    width: 1280px;
+    page-break-after: always;
+    overflow: hidden;
+    padding: 3.5rem 5rem 4.5rem;
+  }
+  .slide:last-child { page-break-after: avoid; }
+  .controls, .notes-panel { display: none !important; }
+}
+
+</style>
+</head>
+<body>
+<div class="deck">
+<div class="slide cover active" id="slide-0"><div class="cover-tag">● M08 · 20 minutos</div><h1>Documentação com Scalar UI</h1><p class="cover-subtitle">Uma alternativa moderna ao Swagger UI</p><div class="cover-meta"><div class="cover-meta-item">Módulo: <span>M08</span></div><div class="cover-meta-item">Total: <span>8 slides</span></div></div></div>
+<div class="slide" id="slide-1"><div class="slide-tag">M08 · 20 minutos</div><h2>Por que trocar?</h2><div class="slide-content"><p><strong>Conteúdo visual — screenshot lado a lado (ou mock):</strong></p>
+<p><strong>Swagger UI (atual):</strong></p>
+<ul class="slide-list"><li>Interface densa</li><li>Design datado</li><li>Suporte a temas limitado</li></ul>
+<p><strong>Scalar UI:</strong></p>
+<ul class="slide-list"><li>Interface limpa e moderna</li><li>Múltiplos temas (claro/escuro/personalizado)</li><li>Detecção automática de modo escuro do SO</li><li>Melhor organização de endpoints</li><li>Experiência de teste aprimorada</li></ul></div></div>
+<div class="slide" id="slide-2"><div class="slide-tag">M08 · 20 minutos</div><h2>Adicionando o Scalar ao projeto</h2><div class="slide-content"><div class="code-block"><div class="code-header"><span class="code-lang">BASH</span></div><pre>uv add scalar-fastapi</pre></div>
+<p><strong>O que é o <code>scalar-fastapi</code>:</strong></p>
+<ul class="slide-list"><li>Pacote oficial de integração Scalar + FastAPI</li><li>Wrapper em torno do CDN oficial do Scalar</li><li>Zero dependências extras além do FastAPI</li></ul>
+<p><strong>Documentação oficial:</strong></p>
+<p><code>scalar.com/products/api-references/integrations/fastapi</code></p></div></div>
+<div class="slide" id="slide-3"><div class="slide-tag">M08 · 20 minutos</div><h2>Desabilitando Swagger, habilitando Scalar</h2><div class="slide-content"><div class="code-block"><div class="code-header"><span class="code-lang">PYTHON</span></div><pre>from fastapi import FastAPI
+from scalar_fastapi import get_scalar_api_reference
+
+app = FastAPI(
+    title=&quot;Minha API REST&quot;,
+    version=&quot;1.0.0&quot;,
+    docs_url=None,    # ← desabilita Swagger UI
+    redoc_url=None,   # ← desabilita ReDoc
+)
+
+@app.get(&quot;/docs&quot;, include_in_schema=False)
+async def scalar_html():
+    return get_scalar_api_reference(
+        openapi_url=app.openapi_url,
+        title=app.title,
+    )</pre></div></div></div>
+<div class="slide" id="slide-4"><div class="slide-tag">M08 · 20 minutos</div><h2>Personalizando a aparência</h2><div class="slide-content"><div class="code-block"><div class="code-header"><span class="code-lang">PYTHON</span></div><pre>@app.get(&quot;/docs&quot;, include_in_schema=False)
+async def scalar_html():
+    return get_scalar_api_reference(
+        openapi_url=app.openapi_url,
+        title=app.title,
+        scalar_theme=&quot;purple&quot;,
+    )</pre></div>
+<p><strong>Temas disponíveis:</strong></p>
+<p><code>default</code> | <code>alternate</code> | <code>moon</code> | <code>purple</code> | <code>solarized</code> | <code>bluePlanet</code> | <code>saturn</code> | <code>kepler</code> | <code>mars</code> | <code>deepSpace</code></p>
+<div class="callout info">Sem <code>scalar_theme</code>: segue automaticamente o tema do sistema operacional</div></div></div>
+<div class="slide" id="slide-5"><div class="slide-tag">M08 · 20 minutos</div><h2>Tirando o máximo do Scalar</h2><div class="slide-content"><div class="code-block"><div class="code-header"><span class="code-lang">PYTHON</span></div><pre>@app.post(
+    &quot;/produtos&quot;,
+    tags=[&quot;Produtos&quot;],
+    summary=&quot;Criar novo produto&quot;,
+    description=&quot;Cadastra um produto no catálogo.&quot;,
+    responses={
+        201: {&quot;description&quot;: &quot;Criado com sucesso&quot;},
+        409: {&quot;description&quot;: &quot;Nome duplicado&quot;},
+    },
+    status_code=201,
+)
+def criar_produto(produto: ProdutoCreate):
+    ...</pre></div>
+<div class="code-block"><div class="code-header"><span class="code-lang">PYTHON</span></div><pre>class ProdutoCreate(BaseModel):
+    nome: str = Field(
+        description=&quot;Nome do produto&quot;,
+        examples=[&quot;Teclado Mecânico&quot;]
+    )</pre></div></div></div>
+<div class="slide" id="slide-6"><div class="slide-tag">M08 · 20 minutos</div><h2>Swagger UI vs Scalar UI — quando usar cada um</h2><div class="slide-content"><table class="prop-table"><thead><tr><th>Cenário</th><th>Recomendação</th></tr></thead><tbody><tr><td>Prototipagem rápida, uso interno</td><td>Swagger UI (zero config)</td></tr><tr><td>API pública com documentação de produto</td><td>Scalar UI</td></tr><tr><td>Equipe nova no FastAPI</td><td>Swagger UI (familiar)</td></tr><tr><td>Demonstração para cliente/parceiro</td><td>Scalar UI</td></tr><tr><td>Empresa com identidade visual definida</td><td>Scalar UI (temas customizáveis)</td></tr></tbody></table>
+<p><strong>Ponto chave:</strong></p>
+<div class="callout info">Ambos leem o mesmo <code>/openapi.json</code> — troca não exige reescrever documentação</div></div></div>
+<div class="slide" id="slide-7"><div class="slide-tag">M08 · 20 minutos</div><h2>Parabéns — você foi além do básico!</h2><div class="slide-content"><p><strong>Conteúdo visual — lista de tópicos cobertos:</strong></p>
+<ul class="slide-list"><li>M01: Fundamentos REST — métodos, status, princípios</li><li>M02: UV + FastAPI — projeto moderno em minutos</li><li>M03: Pydantic + Status — validação e contratos claros</li><li>M04: Docker Compose — infraestrutura como código</li><li>M05: SQLModel — CRUD com ORM elegante</li><li>M06: Paginação — offset, Page e Cursor</li><li>M07: Cache Redis — performance na prática</li><li>M08: Scalar UI — documentação profissional</li></ul>
+<p><strong>Mensagem:</strong></p>
+<div class="callout info">&quot;A diferença entre um desenvolvedor júnior e um pleno não é apenas conhecer as ferramentas — é saber por que cada escolha foi feita.&quot;</div></div></div>
+</div>
+<div class="controls">
+  <span class="slide-counter">1 / 8</span>
+  <div class="progress-track"><div class="progress-fill"></div></div>
+  <span class="keys-hint">← → N F</span>
+  <span class="notes-indicator" onclick="toggleNotes()">📝 Notas</span>
+</div>
+<div class="notes-panel">
+  <div class="notes-header">Notas do Instrutor</div>
+  <div class="notes-body"></div>
+</div>
+<script>
+
+const slides = document.querySelectorAll('.slide');
+const notes = ["\"Este é nosso conteúdo extra — chegamos até aqui, o que significa que tivemos um ótimo ritmo. Vamos fechar o curso com um toque de elegância: substituir a documentação Swagger padrão pelo Scalar UI, que é muito mais moderno e agradável para os consumidores da sua API.\"\n\n---", "\"O Swagger UI é funcional, mas visualmente é uma ferramenta dos anos 2010. O Scalar UI foi construído do zero com experiência do desenvolvedor em mente. Para APIs públicas, a documentação é a 'vitrine' — uma interface mais cuidada comunica profissionalismo.\"\n\n---", "\"Um único `uv add`. O Scalar lê o mesmo `/openapi.json` que o Swagger UI usa — sua documentação existente não precisa ser reescrita.\"\n\n---", "\"É só isso. `docs_url=None` e `redoc_url=None` desabilitam as interfaces padrão. Então criamos uma nova rota `/docs` que serve o Scalar. O `include_in_schema=False` evita que essa rota apareça na própria documentação — seria um loop estranho.\"\n\n---", "\"Cada tema tem uma identidade visual diferente. `moon` é o tema escuro. `default` segue a preferência do sistema. Dependendo do contexto da API — fintech, startup, jogos — você pode escolher um tema que se alinha à identidade visual do produto.\"\n\n---", "\"O Scalar renderiza tudo que você coloca no código: tags para agrupar endpoints, summary e description para descrever cada operação, responses para documentar os códigos de status possíveis, examples para mostrar valores de exemplo nos campos. Tudo isso aparece automaticamente.\"\n\n---", "\"Não existe resposta universal. Para projetos internos simples, o Swagger está ótimo. Para APIs que são produtos — onde a documentação é a interface com o mundo — o Scalar agrega valor real. E a melhor notícia: você pode trocar a qualquer momento, sem alterar nada na sua documentação.\"\n\n---", "\"Cobrimos hoje o que muitos desenvolvedores levam meses para aprender na prática. Vocês agora têm o vocabulário, as ferramentas e os padrões para construir APIs REST de nível profissional com Python. O próximo passo é praticar — construam projetos, errem, consultem a documentação, contribuam para open source. Obrigado pela participação de vocês!\""];
+let cur = 0;
+const visited = new Set([0]);
+
+function goTo(n) {
+  slides[cur].classList.remove('active');
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slides[cur].classList.add('active');
+  visited.add(cur);
+  updateUI();
+  window.scrollTo(0, 0);
+}
+
+function updateUI() {
+  document.querySelector('.slide-counter').textContent = (cur + 1) + ' / ' + slides.length;
+  const pct = slides.length > 1 ? (cur / (slides.length - 1)) * 100 : 100;
+  document.querySelector('.progress-fill').style.width = pct + '%';
+  document.querySelector('.notes-body').textContent = notes[cur] || '';
+}
+
+function toggleNotes() {
+  const panel = document.querySelector('.notes-panel');
+  const btn   = document.querySelector('.notes-indicator');
+  panel.classList.toggle('open');
+  btn.classList.toggle('active');
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen();
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+document.addEventListener('keydown', e => {
+  const tag = e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight' || e.key === ' ')  { e.preventDefault(); goTo(cur + 1); }
+  if (e.key === 'ArrowLeft')                     { e.preventDefault(); goTo(cur - 1); }
+  if (e.key === 'n' || e.key === 'N')            toggleNotes();
+  if (e.key === 'f' || e.key === 'F')            toggleFullscreen();
+  if (e.key === 'Home')                          { e.preventDefault(); goTo(0); }
+  if (e.key === 'End')                           { e.preventDefault(); goTo(slides.length - 1); }
+});
+
+updateUI();
+
+</script>
+</body>
+</html>
