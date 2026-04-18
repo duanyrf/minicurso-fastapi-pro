@@ -14,33 +14,37 @@ Para cada situação abaixo, escolha o método HTTP mais adequado:
 
 **a)** Um aplicativo de e-commerce precisa exibir os detalhes de um produto específico.
 - A) POST  
-- B) GET ✓  
+- B) GET  
 - C) DELETE  
 - D) PUT  
 
 **b)** Um usuário deseja atualizar **somente o número de telefone** do seu perfil, sem alterar os outros campos.
 - A) GET  
 - B) PUT  
-- C) PATCH ✓  
+- C) PATCH  
 - D) DELETE  
 
 **c)** Um sistema de gerenciamento de tarefas precisa adicionar uma nova tarefa à lista.
 - A) GET  
 - B) DELETE  
-- C) POST ✓  
+- C) POST  
 - D) PATCH  
 
 **d)** O administrador precisa remover permanentemente um registro de produto descontinuado.
 - A) GET  
 - B) POST  
 - C) PATCH  
-- D) DELETE ✓  
+- D) DELETE  
 
 **e)** Um sistema de estoque precisa substituir completamente (todos os campos) os dados de um fornecedor.
-- A) PUT ✓  
+- A) PUT  
 - B) PATCH  
 - C) GET  
 - D) POST  
+
+> **Gabarito:** Consulte `pipeline/04-rubrics/M01-rubrics.md`.
+
+> **Gabarito:** Consulte `pipeline/04-rubrics/M01-rubrics.md`.
 
 ---
 
