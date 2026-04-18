@@ -20,7 +20,6 @@
 [2026-04-07T00:09:00] DONE     exercise-generator   — M04
 [2026-04-07T00:09:01] STARTED  content-writer       — M05
 [2026-04-07T00:11:00] DONE     content-writer       — M05
-[2026-04-07T00:11:00] DONE     content-writer       — M05
 [2026-04-07T00:11:01] STARTED  exercise-generator   — M05
 [2026-04-07T00:13:00] DONE     exercise-generator   — M05
 [2026-04-07T00:13:01] STARTED  content-writer       — M06
