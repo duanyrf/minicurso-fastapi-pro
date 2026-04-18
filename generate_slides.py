@@ -2,6 +2,7 @@
 """Gerador de apresentações HTML e PDF para os slides do minicurso."""
 
 from __future__ import annotations
+import json
 import re
 import sys
 from dataclasses import dataclass, field
@@ -738,11 +739,10 @@ def render_html(module: Module) -> str:
         slides_html_parts.append(
             f'<div class="slide{cover_class}{active}" id="slide-{i}">{inner}</div>'
         )
-        # Escapa a fala para uso seguro em JSON
-        notes_list.append(slide.fala_instrutor.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n'))
+        notes_list.append(slide.fala_instrutor)
 
     slides_html = '\n'.join(slides_html_parts)
-    notes_json = '[' + ', '.join(f'"{n}"' for n in notes_list) + ']'
+    notes_json = json.dumps(notes_list, ensure_ascii=False)
     js = NAV_JS.replace('NOTES_PLACEHOLDER', notes_json)
 
     return f"""<!DOCTYPE html>
