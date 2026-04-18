@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3:*)",
+      "Bash(node:*)",
+      "Bash(npm --version)",
+      "Bash(marp --version)",
+      "Bash(npx marp *)",
+      "Bash(pip install *)",
+      "Bash(playwright install *)",
+      "Bash(python *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(pip show *)",
+      "Bash(git ls-tree *)",
+      "WebSearch",
+      "Bash(git -C /c/Users/duany/Workspace/opencode/minicurso add generate_slides.py tests/test_parser.py)",
+      "Bash(git -C /c/Users/duany/Workspace/opencode/minicurso commit -m ' *)",
+      "Bash(grep -o '--[a-z0-9-]*:' pipeline/05-slides/presentations/M01-slides.html)",
+      "Bash(/c/Users/duany/AppData/Local/Programs/Python/Python312/python *)",
+      "mcp__plugin_context7_context7__resolve-library-id",
+      "mcp__plugin_context7_context7__query-docs",
+      "Bash(git *)"
+    ]
+  }
+}
