@@ -792,28 +792,33 @@ def generate_pdfs(html_files: list[Path]) -> list[Path]:
 
     pdf_files: list[Path] = []
 
+    if not html_files:
+        return pdf_files
+
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         context = browser.new_context()
 
         for html_file in html_files:
             page = context.new_page()
-            # file:// URI para acesso local
-            uri = html_file.resolve().as_uri()
-            page.goto(uri)
-            # Aguarda fontes e scripts carregarem
-            page.wait_for_load_state('networkidle', timeout=15_000)
+            try:
+                uri = html_file.resolve().as_uri()
+                page.goto(uri)
+                page.wait_for_load_state('networkidle', timeout=15_000)
 
-            pdf_path = html_file.with_suffix('.pdf')
-            page.pdf(
-                path=str(pdf_path),
-                width='1280px',
-                height='720px',
-                print_background=True,
-            )
-            pdf_files.append(pdf_path)
-            page.close()
-            print(f"  PDF: {pdf_path.name}")
+                pdf_path = html_file.with_suffix('.pdf')
+                page.pdf(
+                    path=str(pdf_path),
+                    width='1280px',
+                    height='720px',
+                    print_background=True,
+                )
+                pdf_files.append(pdf_path)
+                print(f"  PDF: {pdf_path.name}")
+            except Exception as e:
+                print(f"  ERRO ao gerar PDF para {html_file.name}: {e}")
+            finally:
+                page.close()
 
         context.close()
         browser.close()
