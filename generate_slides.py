@@ -845,15 +845,18 @@ def main() -> None:
     # 1. Gerar HTMLs
     html_files: list[Path] = []
     for md_file in md_files:
-        print(f"Processando {md_file.name}...")
-        text = md_file.read_text(encoding='utf-8')
-        module = parse_module(text)
-        html = render_html(module)
+        try:
+            print(f"Processando {md_file.name}...")
+            text = md_file.read_text(encoding='utf-8')
+            module = parse_module(text)
+            html = render_html(module)
 
-        html_file = output_dir / md_file.name.replace('.md', '.html')
-        html_file.write_text(html, encoding='utf-8')
-        html_files.append(html_file)
-        print(f"  HTML: {html_file.name} ({len(module.slides)} slides)")
+            html_file = output_dir / md_file.name.replace('.md', '.html')
+            html_file.write_text(html, encoding='utf-8')
+            html_files.append(html_file)
+            print(f"  HTML: {html_file.name} ({len(module.slides)} slides)")
+        except Exception as e:
+            print(f"  ERRO ao processar {md_file.name}: {e}")
 
     # 2. Gerar PDFs
     print(f"\nGerando PDFs com Playwright...")
