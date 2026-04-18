@@ -775,3 +775,47 @@ def render_html(module: Module) -> str:
 </script>
 </body>
 </html>"""
+
+
+# ---------------------------------------------------------------------------
+# Gerador de PDF
+# ---------------------------------------------------------------------------
+
+def generate_pdfs(html_files: list[Path]) -> list[Path]:
+    """Converte lista de arquivos HTML em PDFs usando Playwright (Chromium)."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        print("ERRO: playwright não instalado.")
+        print("Execute: pip install playwright && playwright install chromium")
+        sys.exit(1)
+
+    pdf_files: list[Path] = []
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        context = browser.new_context()
+
+        for html_file in html_files:
+            page = context.new_page()
+            # file:// URI para acesso local
+            uri = html_file.resolve().as_uri()
+            page.goto(uri)
+            # Aguarda fontes e scripts carregarem
+            page.wait_for_load_state('networkidle', timeout=15_000)
+
+            pdf_path = html_file.with_suffix('.pdf')
+            page.pdf(
+                path=str(pdf_path),
+                width='1280px',
+                height='720px',
+                print_background=True,
+            )
+            pdf_files.append(pdf_path)
+            page.close()
+            print(f"  PDF: {pdf_path.name}")
+
+        context.close()
+        browser.close()
+
+    return pdf_files
