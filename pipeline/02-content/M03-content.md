@@ -315,6 +315,7 @@ class ErroResponse(BaseModel):
 @app.post("/usuarios")
 def criar_usuario(usuario: UsuarioCreate):
     # Verifica e-mail duplicado
+    # Em produção, esta função verificaria no banco de dados
     if email_ja_cadastrado(usuario.email):
         return JSONResponse(
             status_code=409,
