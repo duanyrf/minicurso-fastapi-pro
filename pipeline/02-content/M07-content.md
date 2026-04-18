@@ -157,7 +157,7 @@ def get_produto(
     if produto is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Produto com id {produto_id} nao encontrado.",
+            detail=f"Produto com id {produto_id} não encontrado.",
         )
 
     # 3. Armazenar no cache com TTL
@@ -175,7 +175,7 @@ Para listas com filtros, inclua os parâmetros na chave:
 @app.get("/produtos", response_model=list[Produto])
 def listar_produtos(
     nome: str | None = None,
-    ativo: bool | None = True,
+    ativo: bool = True,
     offset: int = 0,
     limit: int = 10,
     session: Session = Depends(get_session),
@@ -219,18 +219,27 @@ O cache só tem valor se estiver atualizado. Quando um produto é atualizado ou 
 ### Estratégia 1 — Deletar a chave (mais simples e segura)
 
 ```python
+from pydantic import BaseModel
+
+class ProdutoUpdate(BaseModel):
+    nome: str | None = None
+    preco: float | None = None
+    estoque: int | None = None
+    ativo: bool | None = None
+
+
 @app.patch("/produtos/{produto_id}", response_model=Produto)
 def atualizar_produto(
     produto_id: int,
-    produto_update: dict,
+    produto_update: ProdutoUpdate,
     session: Session = Depends(get_session),
     redis_client: redis.Redis = Depends(get_redis),
 ):
     produto = session.get(Produto, produto_id)
     if not produto:
-        raise HTTPException(status_code=404, detail="Produto nao encontrado.")
+        raise HTTPException(status_code=404, detail="Produto não encontrado.")
 
-    for campo, valor in produto_update.items():
+    for campo, valor in produto_update.model_dump(exclude_unset=True).items():
         setattr(produto, campo, valor)
 
     session.add(produto)
@@ -256,7 +265,7 @@ def deletar_produto(
 ):
     produto = session.get(Produto, produto_id)
     if not produto:
-        raise HTTPException(status_code=404, detail="Produto nao encontrado.")
+        raise HTTPException(status_code=404, detail="Produto não encontrado.")
 
     session.delete(produto)
     session.commit()
@@ -322,6 +331,28 @@ O principal trade-off do cache é: **dados mais frescos vs. menos carga no banco
 - Invalidação explícita (na escrita) → melhor dos dois mundos, mas requer implementação cuidadosa.
 
 > **Regra prática:** Comece com TTL de 5 minutos para a maioria dos dados. Ajuste com base em métricas reais de uso — quantas leituras por escrita existe para cada recurso?
+
+### Race Condition no Cache-Aside
+
+O padrão Cache-Aside tem uma **race condition** conhecida: entre o momento do cache miss e o armazenamento do resultado no Redis, múltiplas requisições simultâneas para o mesmo recurso podem todas ir ao banco de dados. Em um sistema com alta concorrência, isso significa que 10, 100 ou mais requisições podem consultar o banco ao mesmo tempo antes que qualquer uma delas popule o cache.
+
+Para a maioria dos casos de uso, isso não é um problema — o TTL garante que, após a primeira resposta, as requisições subsequentes serão servidas pelo cache. Mas se você precisa de proteção absoluta contra essa race condition, existem padrões avançados:
+
+- **Lock distribuído com Redis**: use `SET resource_key lock_value NX EX timeout` para garantir que apenas uma requisição consulta o banco por vez. As demais aguardam e leem do cache populado.
+- **Cache-aside com stale-while-revalidate**: retorna o dado stale (se existir) enquanto uma tarefa em background atualiza o cache.
+
+Esses padrões são avançados e geralmente desnecessários para APIs de pequeno e médio porte.
+
+### Race Condition no Cache-Aside
+
+O padrão Cache-Aside tem uma **race condition** conhecida: entre o momento do cache miss e o armazenamento do resultado no Redis, múltiplas requisições simultâneas para o mesmo recurso podem todas ir ao banco de dados. Em um sistema com alta concorrência, isso significa que 10, 100 ou mais requisições podem consultar o banco ao mesmo tempo antes que qualquer uma delas popule o cache.
+
+Para a maioria dos casos de uso, isso não é um problema — o TTL garante que, após a primeira resposta, as requisições subsequentes serão servidas pelo cache. Mas se você precisa de proteção absoluta contra essa race condition, existem padrões avançados:
+
+- **Lock distribuído com Redis**: use `SET resource_key lock_value NX EX timeout` para garantir que apenas uma requisição consulta o banco por vez. As demais aguardam e leem do cache populado.
+- **Cache-aside com stale-while-revalidate**: retorna o dado stale (se existir) enquanto uma tarefa em background atualiza o cache.
+
+Esses padrões são avançados e geralmente desnecessários para APIs de pequeno e médio porte.
 
 ---
 
