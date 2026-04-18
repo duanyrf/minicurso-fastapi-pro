@@ -273,6 +273,7 @@ def scroll(
 | Ir para página N | Sim | Sim | Não |
 | Consistência | Baixa | Baixa | Alta |
 | Ideal para | Aprendizado | A maioria dos casos | Feeds, listas em tempo real |
+| Exemplo de URL | `?offset=20&limit=10` | `?page=3&size=10` | `?cursor=eyJpZCI6IDEwfQ==` |
 
 **Fala do instrutor:**
 "Para os projetos de vocês durante o curso, `Page` com `fastapi-pagination` é a escolha certa — simples, automático, funcional. Em empresas de médio/grande porte com dados mutáveis ou feeds em tempo real, `CursorPage` é a escolha profissional."

@@ -4,6 +4,8 @@
 **Duração estimada:** 15 minutos  
 **Total de slides:** 10
 
+> **Nota de convenção:** Por convenção, código Python neste curso usa nomes de variáveis em inglês. Comentários e descrições pedagógicas serão em português.
+
 ---
 
 ## Slide 1 — Capa
@@ -174,6 +176,12 @@ INFO:     Application startup complete.
 
 **Aviso:**
 > --reload é apenas para desenvolvimento! Nunca em produção.
+
+**Nota:**
+> O Uvicorn é o servidor ASGI mais popular, mas existem alternativas como [Hypercorn](https://github.com/pgjones/hypercorn) e [Granian](https://github.com/emmett-framework/granian) que podem ser preferidas em certos contextos (ex.: Granian para performance, Hypercorn para HTTP/2).
+
+**Nota:**
+> O Uvicorn é o servidor ASGI mais popular, mas existem alternativas como [Hypercorn](https://github.com/pgjones/hypercorn) e [Granian](https://github.com/emmett-framework/granian) que podem ser preferidas em certos contextos (ex.: Granian para performance, Hypercorn para HTTP/2).
 
 **Fala do instrutor:**
 "O `uv run` executa o comando no contexto do virtualenv do projeto sem precisar ativá-lo manualmente. O `--reload` é mágico durante desenvolvimento — salva o arquivo, a API reinicia sozinha. Em produção, use `uvicorn main:app --workers 4` ou um gerenciador como Gunicorn."
