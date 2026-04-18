@@ -261,3 +261,59 @@ def validar_datas(self) -> "ReservaCreate":
         raise ValueError("data_checkout deve ser posterior a data_checkin.")
     return self
 ```
+
+---
+
+## Exercício 7 — Integração: Validação + CRUD em Memória (M03-LO01, M03-LO04)
+
+**Tipo:** Prático (hands-on)  
+**Dificuldade:** Intermediária
+
+Combine validação Pydantic com persistência simulada (dicionário em memória). Este exercício prepara o terreno para o M05, onde faremos o mesmo com banco de dados real.
+
+```python
+from fastapi import FastAPI, HTTPException, status
+from pydantic import BaseModel, Field
+
+app = FastAPI()
+
+class TarefaCreate(BaseModel):
+    titulo: str = Field(min_length=3, max_length=100)
+    descricao: str | None = None
+    prioridade: int = Field(ge=1, le=5)
+
+# "Banco de dados" em memória
+tarefas_db: dict[int, dict] = {}
+proximo_id = 1
+
+
+@app.post("/tarefas", response_model=dict, status_code=201)
+def criar_tarefa(tarefa: TarefaCreate):
+    global proximo_id
+    nova = {"id": proximo_id, **tarefa.model_dump()}
+    tarefas_db[proximo_id] = nova
+    proximo_id += 1
+    return nova
+
+
+@app.get("/tarefas/{tarefa_id}")
+def get_tarefa(tarefa_id: int):
+    tarefa = tarefas_db.get(tarefa_id)
+    if tarefa is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Tarefa com id {tarefa_id} não encontrada.",
+        )
+    return tarefa
+```
+
+**Tarefas:**
+
+a) Crie 3 tarefas via Swagger UI com diferentes prioridades. Confirme que a validação funciona (tente criar com `prioridade: 0` ou `titulo: "AB"`).
+
+b) Busque uma tarefa existente pelo ID. Depois busque um ID inexistente — qual o status retornado?
+
+c) Adicione um endpoint `DELETE /tarefas/{tarefa_id}` que retorna `204` ao deletar e `404` se não existir.
+
+**Respostas:**
+- c) O endpoint DELETE deve buscar no dicionário, remover com `del tarefas_db[tarefa_id]` se existir, e retornar `None` com `status_code=204`. Se não existir, lançar `HTTPException(404)`.
