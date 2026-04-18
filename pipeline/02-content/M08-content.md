@@ -106,7 +106,7 @@ async def scalar_html():
 
 @app.get("/")
 def root():
-    return {"message": "API online. Documentacao em /docs"}
+    return {"message": "API online. Documentação em /docs"}
 ```
 
 Acesse `http://127.0.0.1:8000/docs` e veja o Scalar UI no lugar do Swagger.

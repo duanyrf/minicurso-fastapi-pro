@@ -106,7 +106,7 @@ def get_produto(
     if produto is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Produto com id {produto_id} nao encontrado.",
+            detail=f"Produto com id {produto_id} não encontrado.",
         )
 
     # 3. Armazenar no cache
@@ -158,7 +158,7 @@ def atualizar_produto(
 ):
     produto = session.get(Produto, produto_id)
     if not produto:
-        raise HTTPException(status_code=404, detail="Produto nao encontrado.")
+        raise HTTPException(status_code=404, detail="Produto não encontrado.")
 
     dados = update_data.model_dump(exclude_unset=True)
     for campo, valor in dados.items():

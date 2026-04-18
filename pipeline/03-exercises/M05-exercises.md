@@ -171,7 +171,7 @@ def listar_categorias(session: Session = Depends(get_session)):
 def get_categoria(categoria_id: int, session: Session = Depends(get_session)):
     categoria = session.get(Categoria, categoria_id)
     if not categoria:
-        raise HTTPException(status_code=404, detail="Categoria nao encontrada.")
+        raise HTTPException(status_code=404, detail="Categoria não encontrada.")
     return categoria
 
 
@@ -179,7 +179,7 @@ def get_categoria(categoria_id: int, session: Session = Depends(get_session)):
 def deletar_categoria(categoria_id: int, session: Session = Depends(get_session)):
     categoria = session.get(Categoria, categoria_id)
     if not categoria:
-        raise HTTPException(status_code=404, detail="Categoria nao encontrada.")
+        raise HTTPException(status_code=404, detail="Categoria não encontrada.")
     session.delete(categoria)
     session.commit()
     return None
@@ -222,7 +222,7 @@ def atualizar_categoria(
 ):
     categoria = session.get(Categoria, categoria_id)
     if not categoria:
-        raise HTTPException(status_code=404, detail="Categoria nao encontrada.")
+        raise HTTPException(status_code=404, detail="Categoria não encontrada.")
 
     dados = categoria_update.model_dump(exclude_unset=True)
     for campo, valor in dados.items():
@@ -275,7 +275,7 @@ def criar_categoria(
         session.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=f"Ja existe uma categoria com o nome '{categoria_data.nome}'.",
+            detail=f"Já existe uma categoria com o nome '{categoria_data.nome}'.",
         )
     session.refresh(categoria)
     return categoria
