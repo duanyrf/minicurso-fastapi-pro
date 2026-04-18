@@ -10,6 +10,13 @@
 **Tipo:** Múltipla escolha (5 questões)  
 **Pontuação máxima:** 5 pontos (1 ponto por questão correta)
 
+**Gabarito:**
+- a) B (GET)
+- b) C (PATCH)
+- c) C (POST)
+- d) D (DELETE)
+- e) A (PUT)
+
 | Pontuação | Critério |
 |---|---|
 | 5/5 | Todas as respostas corretas. Demonstra domínio dos métodos e suas semânticas. |
@@ -92,6 +99,11 @@
 | Métodos corretos | Uso correto de GET, POST, PUT/PATCH, DELETE sem verbos nas URLs | 5 |
 | URLs corretas | Substantivos no plural, hierarquia de recursos (posts/{id}/comentarios) | 5 |
 | Códigos de status | Associação correta de 201/200/204 aos endpoints | 5 |
+
+**Critério de hierarquia de recursos (sub-critério da coluna "URLs corretas"):**
+- **Avançado:** Usa hierarquia RESTful corretamente para sub-recursos (ex.: `GET /posts/{id}/comentarios`, `POST /posts/{id}/comentarios/{cid}`).
+- **Intermediário:** Usa recursos separados com referência por ID (ex.: `GET /comentarios?post_id=5`). Funcional, mas menos RESTful.
+- **Insuficiente:** Mistura verbos na URL ou usa caminhos não hierárquicos (ex.: `POST /criarComentario`).
 
 **Bônus (até 5 pontos extras):** Aluno inclui endpoints adicionais não solicitados com design correto (ex.: busca, filtros), demonstrando pensamento além do mínimo.
 
