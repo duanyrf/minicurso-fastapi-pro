@@ -36,7 +36,7 @@ Exemplo: para a página 3 com 10 itens por página → `OFFSET = (3-1) * 10 = 20
 
 ```python
 from fastapi import FastAPI, Depends, Query
-from sqlmodel import Session, select
+from sqlmodel import Session, select, func
 from database import get_session
 from models import Produto
 
@@ -49,13 +49,13 @@ def listar_produtos(
     offset: int = Query(default=0, ge=0, description="Número de registros a pular"),
     limit: int = Query(default=10, ge=1, le=100, description="Número de registros a retornar"),
 ):
-    total = session.exec(select(Produto)).all()
+    total = session.exec(select(func.count(Produto.id))).one()
     produtos = session.exec(
         select(Produto).offset(offset).limit(limit)
     ).all()
 
     return {
-        "total": len(total),       # total de registros (cuidado: custo extra de query)
+        "total": total,        # total de registros (query eficiente com COUNT)
         "offset": offset,
         "limit": limit,
         "data": produtos,
@@ -161,7 +161,7 @@ Imagine uma timeline com milhões de posts (como Twitter/Instagram). Paginação
 ```python
 from fastapi_pagination.cursor import CursorPage
 from fastapi_pagination.ext.sqlmodel import paginate
-from sqlmodel import Session, select, asc
+from sqlmodel import Session, select
 from database import get_session
 from models import Produto
 
@@ -169,7 +169,7 @@ from models import Produto
 @app.get("/produtos/cursor", response_model=CursorPage[Produto])
 def listar_produtos_cursor(session: Session = Depends(get_session)):
     # IMPORTANTE: o statement deve ter uma ordenação definida
-    return paginate(session, select(Produto).order_by(asc(Produto.id)))
+    return paginate(session, select(Produto).order_by(Produto.id.asc()))
 ```
 
 ### Resposta do tipo CursorPage

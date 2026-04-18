@@ -26,7 +26,7 @@ def listar_produtos(
     limit: int = Query(default=10, ge=1, le=100, description="Registros a retornar"),
 ):
     total_query = select(Produto)
-    total = len(session.exec(total_query).all())
+    total = session.exec(select(func.count(Produto.id))).one()
 
     produtos = session.exec(
         select(Produto).offset(offset).limit(limit)
@@ -125,13 +125,13 @@ Adicione o endpoint de paginação por cursor:
 
 ```python
 from fastapi_pagination.cursor import CursorPage
-from sqlmodel import asc
+from sqlmodel import select
 
 
 @app.get("/produtos/cursor", response_model=CursorPage[Produto])
 def listar_produtos_cursor(session: Session = Depends(get_session)):
     # Ordenação obrigatória para cursor-based pagination
-    return paginate(session, select(Produto).order_by(asc(Produto.id)))
+    return paginate(session, select(Produto).order_by(Produto.id.asc()))
 ```
 
 **Tarefas:**
