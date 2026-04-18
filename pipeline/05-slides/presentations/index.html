@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minicurso — Índice de Apresentações</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg:      #0f0f10;
+  --bg2:     #17171a;
+  --bg3:     #1e1e22;
+  --bg4:     #26262c;
+  --border:  #2e2e35;
+  --border2: #3d3d47;
+  --text:    #e8e8ec;
+  --text2:   #9898a8;
+  --text3:   #5a5a6e;
+  --accent:  #6ee7b7;
+  --accent2: #34d399;
+  --accent3: #059669;
+  --blue:    #60a5fa;
+  --blue2:   #3b82f6;
+  --orange:  #fb923c;
+  --pink:    #f472b6;
+  --yellow:  #fbbf24;
+  --purple:  #a78bfa;
+  --red:     #f87171;
+  --radius:    10px;
+  --radius-sm:  6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Header ───────────────────────────────────── */
+.page-header {
+  padding: 3.5rem 5rem 2.5rem;
+  background: radial-gradient(ellipse at 20% 50%, rgba(110,231,183,.06) 0%, transparent 60%);
+  border-bottom: 1px solid var(--border);
+}
+
+.course-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(110,231,183,.08);
+  border: 1px solid rgba(110,231,183,.2);
+  color: var(--accent);
+  font-size: 12px;
+  padding: 4px 14px;
+  border-radius: 99px;
+  margin-bottom: 1.75rem;
+  letter-spacing: .04em;
+}
+
+.page-header h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(28px, 3.5vw, 46px);
+  font-weight: 300;
+  line-height: 1.15;
+  color: var(--text);
+  margin-bottom: 1rem;
+}
+
+.page-header h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.page-header p {
+  font-size: clamp(14px, 1.5vw, 17px);
+  color: var(--text2);
+  max-width: 560px;
+  line-height: 1.6;
+}
+
+/* ── Main grid ────────────────────────────────── */
+.main {
+  flex: 1;
+  padding: 3rem 5rem 4rem;
+}
+
+.section-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+}
+
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1.5rem;
+}
+
+/* ── Module card ──────────────────────────────── */
+.module-card {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem 1.75rem;
+  color: inherit;
+  transition: border-color .2s, background .2s, transform .15s;
+  position: relative;
+  overflow: hidden;
+}
+
+.module-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent3), var(--accent));
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+.module-card:hover {
+  border-color: var(--border2);
+  background: var(--bg3);
+  transform: translateY(-2px);
+}
+
+.module-card:hover::before {
+  opacity: 1;
+}
+
+.card-number {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: .06em;
+}
+
+.card-title {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(16px, 1.6vw, 20px);
+  font-weight: 300;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.card-desc {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.55;
+  flex: 1;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: .75rem;
+  border-top: 1px solid var(--border);
+  margin-top: .25rem;
+}
+
+.card-links {
+  display: flex;
+  gap: .5rem;
+}
+
+.card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-family: 'DM Mono', monospace;
+  color: var(--text3);
+  text-decoration: none;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: color .15s, border-color .15s;
+}
+
+.card-link:hover {
+  color: var(--accent);
+  border-color: var(--accent3);
+}
+
+.card-link svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+/* ── Footer bar ───────────────────────────────── */
+.page-footer {
+  height: 44px;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 5rem;
+  gap: 1.5rem;
+}
+
+.footer-text {
+  font-size: 12px;
+  color: var(--text3);
+}
+
+.footer-accent {
+  color: var(--accent);
+}
+
+</style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────── -->
+<header class="page-header">
+  <div class="course-tag">APIs Web Backend com FastAPI</div>
+  <h1>Índice de <em>Apresentações</em></h1>
+  <p>Navegue pelos módulos do minicurso. Cada card abre a apresentação interativa correspondente.</p>
+</header>
+
+<!-- ── Module grid ─────────────────────────────────── -->
+<main class="main">
+  <div class="section-label">8 módulos</div>
+  <div class="module-grid">
+
+    <div class="module-card">
+      <div class="card-number">M01</div>
+      <div class="card-title">Fundamentos de APIs Web Backend e REST</div>
+      <div class="card-desc">Conceitos centrais de HTTP, recursos, métodos e a arquitetura REST que sustenta toda a disciplina.</div>
+      <div class="card-footer">
+        <div class="card-links">
+          <a class="card-link" href="M01-slides.html">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8h6M8 5l3 3-3 3"/></svg>
+            HTML
+          </a>
+          <a class="card-link" href="M01-slides.pdf">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2H4a1 1 0 00-1 1v10a1 1 0 001 1h8a1 1 0 001-1V5l-3-3z"/><path d="M10 2v3h3"/></svg>
+            PDF
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="module-card">
+      <div class="card-number">M02</div>
+      <div class="card-title">Ambiente de Desenvolvimento com UV e FastAPI</div>
+      <div class="card-desc">Configuração do ambiente com UV, criação do projeto FastAPI e primeiro endpoint funcional.</div>
+      <div class="card-footer">
+        <div class="card-links">
+          <a class="card-link" href="M02-slides.html">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8h6M8 5l3 3-3 3"/></svg>
+            HTML
+          </a>
+          <a class="card-link" href="M02-slides.pdf">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2H4a1 1 0 00-1 1v10a1 1 0 001 1h8a1 1 0 001-1V5l-3-3z"/><path d="M10 2v3h3"/></svg>
+            PDF
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="module-card">
+      <div class="card-number">M03</div>
+      <div class="card-title">Validação de Dados com Pydantic e Status HTTP</div>
+      <div class="card-desc">Schemas Pydantic para validação automática, tratamento de erros e uso correto dos códigos de status HTTP.</div>
+      <div class="card-footer">
+        <div class="card-links">
+          <a class="card-link" href="M03-slides.html">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8h6M8 5l3 3-3 3"/></svg>
+            HTML
+          </a>
+          <a class="card-link" href="M03-slides.pdf">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2H4a1 1 0 00-1 1v10a1 1 0 001 1h8a1 1 0 001-1V5l-3-3z"/><path d="M10 2v3h3"/></svg>
+            PDF
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="module-card">
+      <div class="card-number">M04</div>
+      <div class="card-title">Infraestrutura Local com Docker Compose</div>
+      <div class="card-desc">Containerização da aplicação e dos serviços dependentes com Docker Compose para ambiente de desenvolvimento reproduzível.</div>
+      <div class="card-footer">
+        <div class="card-links">
+          <a class="card-link" href="M04-slides.html">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8h6M8 5l3 3-3 3"/></svg>
+            HTML
+          </a>
+          <a class="card-link" href="M04-slides.pdf">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2H4a1 1 0 00-1 1v10a1 1 0 001 1h8a1 1 0 001-1V5l-3-3z"/><path d="M10 2v3h3"/></svg>
+            PDF
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="module-card">
+      <div class="card-number">M05</div>
+      <div class="card-title">Persistência de Dados com SQLModel e PostgreSQL</div>
+      <div class="card-desc">Modelagem de entidades com SQLModel, migrations com Alembic e integração com PostgreSQL via async session.</div>
+      <div class="card-footer">
+        <div class="card-links">
+          <a class="card-link" href="M05-slides.html">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8h6M8 5l3 3-3 3"/></svg>
+            HTML
+          </a>
+          <a class="card-link" href="M05-slides.pdf">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2H4a1 1 0 00-1 1v10a1 1 0 001 1h8a1 1 0 001-1V5l-3-3z"/><path d="M10 2v3h3"/></svg>
+            PDF
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="module-card">
+      <div class="card-number">M06</div>
+      <div class="card-title">Paginação de Resultados</div>
+      <div class="card-desc">Padrões de paginação cursor-based e offset-based, implementação de <code>limit</code>/<code>offset</code> e metadados de resposta.</div>
+      <div class="card-footer">
+        <div class="card-links">
+          <a class="card-link" href="M06-slides.html">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8h6M8 5l3 3-3 3"/></svg>
+            HTML
+          </a>
+          <a class="card-link" href="M06-slides.pdf">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2H4a1 1 0 00-1 1v10a1 1 0 001 1h8a1 1 0 001-1V5l-3-3z"/><path d="M10 2v3h3"/></svg>
+            PDF
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="module-card">
+      <div class="card-number">M07</div>
+      <div class="card-title">Cache de Dados com Redis</div>
+      <div class="card-desc">Estratégias de cache, integração com Redis via <code>redis-py</code>, invalidação e TTL para reduzir latência.</div>
+      <div class="card-footer">
+        <div class="card-links">
+          <a class="card-link" href="M07-slides.html">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8h6M8 5l3 3-3 3"/></svg>
+            HTML
+          </a>
+          <a class="card-link" href="M07-slides.pdf">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2H4a1 1 0 00-1 1v10a1 1 0 001 1h8a1 1 0 001-1V5l-3-3z"/><path d="M10 2v3h3"/></svg>
+            PDF
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="module-card">
+      <div class="card-number">M08</div>
+      <div class="card-title">Documentação Interativa com Scalar UI</div>
+      <div class="card-desc">Geração automática de OpenAPI, customização do Scalar UI e boas práticas de documentação para APIs públicas.</div>
+      <div class="card-footer">
+        <div class="card-links">
+          <a class="card-link" href="M08-slides.html">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8h6M8 5l3 3-3 3"/></svg>
+            HTML
+          </a>
+          <a class="card-link" href="M08-slides.pdf">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2H4a1 1 0 00-1 1v10a1 1 0 001 1h8a1 1 0 001-1V5l-3-3z"/><path d="M10 2v3h3"/></svg>
+            PDF
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ── Footer ──────────────────────────────────────── -->
+<footer class="page-footer">
+  <span class="footer-text">APIs Web Backend com FastAPI &mdash; <span class="footer-accent">8 módulos</span></span>
+</footer>
+
+</body>
+</html>
