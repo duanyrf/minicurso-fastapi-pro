@@ -83,6 +83,54 @@
 
 ---
 
+## Rubrica 6 — Exercício 6: Model Validator entre Campos (M03-LO02)
+
+**Tipo:** Desafio (opcional)  
+**Pontuação máxima:** 10 pontos (bônus)
+
+| Critério | Pontos |
+|---|---|
+| Modelo `ReservaCreate` criado com todos os campos e validações `Field` | 3 |
+| `@model_validator(mode="after")` implementado corretamente | 4 |
+| Comparação de datas com `datetime.date.fromisoformat()` funciona | 3 |
+
+## Rubrica 7 — Exercício 7: Integração Validação + CRUD em Memória (M03-LO01, M03-LO04)
+
+**Tipo:** Prático (hands-on)  
+**Pontuação máxima:** 15 pontos
+
+| Critério | Pontos |
+|---|---|
+| Endpoint POST com validação Pydantic e persistência em dicionário | 5 |
+| Endpoint GET com `HTTPException(404)` para recurso não encontrado | 4 |
+| Endpoint DELETE com `204` no sucesso e `404` se não existir | 6 |
+
+---
+
+## Rubrica 6 — Exercício 6: Model Validator entre Campos (M03-LO02)
+
+**Tipo:** Desafio (opcional)  
+**Pontuação máxima:** 10 pontos (bônus)
+
+| Critério | Pontos |
+|---|---|
+| Modelo `ReservaCreate` criado com todos os campos e validações `Field` | 3 |
+| `@model_validator(mode="after")` implementado corretamente | 4 |
+| Comparação de datas com `datetime.date.fromisoformat()` funciona | 3 |
+
+## Rubrica 7 — Exercício 7: Integração Validação + CRUD em Memória (M03-LO01, M03-LO04)
+
+**Tipo:** Prático (hands-on)  
+**Pontuação máxima:** 15 pontos
+
+| Critério | Pontos |
+|---|---|
+| Endpoint POST com validação Pydantic e persistência em dicionário | 5 |
+| Endpoint GET com `HTTPException(404)` para recurso não encontrado | 4 |
+| Endpoint DELETE com `204` no sucesso e `404` se não existir | 6 |
+
+---
+
 ## Pontuação Total do Módulo M03
 
 | Exercício | Pontos máximos |
@@ -92,7 +140,9 @@
 | Exercício 3 | 15 |
 | Exercício 4 | 15 |
 | Exercício 5 | 18 |
-| **Total** | **76** |
+| Exercício 6 (desafio) | 10 (bônus) |
+| Exercício 7 | 15 |
+| **Total** | **101** (+10 bônus) |
 
 **Escala de conceitos:**
 - 68–76 pontos (89–100%): Excelente
