@@ -15,7 +15,7 @@ Na raiz do seu projeto FastAPI, crie o arquivo `docker-compose.yml` com os servi
 ```yaml
 services:
   postgres:
-    image: postgres:18
+    image: postgres:17
     container_name: api_postgres
     environment:
       POSTGRES_USER: api_user
@@ -258,7 +258,7 @@ POSTGRES_DB=api_db
 ```yaml
 services:
   postgres:
-    image: postgres:18
+    image: postgres:17
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
